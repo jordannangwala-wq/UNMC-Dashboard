@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>UNMC — Commercial &amp; Investment Dashboard — Latest</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0A2342;
+  --navy2:#1A3A5C;
+  --navy-light:#E8EFF7;
+  --navy-lighter:#F4F7FB;
+  --gold:#8B6914;
+  --gold-light:#F5E6C0;
+  --gold-mid:#C9A84C;
+  --white:#FFFFFF;
+  --off-white:#F7F8FA;
+  --bg:#F0F3F7;
+  --text:#0D1B2A;
+  --text2:#2C3E50;
+  --text3:#4A5568;
+  --muted:#6B7A90;
+  --border:#D1DAEA;
+  --border2:#B8C8DC;
+  --green:#1A7A4A;
+  --green-bg:#E6F5ED;
+  --green-border:#A8D5B8;
+  --amber:#8B5E00;
+  --amber-bg:#FFF3DC;
+  --amber-border:#F0C060;
+  --red:#B91C1C;
+  --red-bg:#FEE8E8;
+  --red-border:#F5A8A8;
+  --shadow:0 2px 8px rgba(10,35,66,0.08);
+  --shadow-md:0 4px 16px rgba(10,35,66,0.12);
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Segoe UI',Arial,sans-serif;font-size:15px;line-height:1.6}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--off-white)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--navy2)}
+input,select,textarea{
+  background:var(--white);border:2px solid var(--border);color:var(--text);
+  padding:9px 13px;border-radius:6px;font-size:14px;outline:none;width:100%;
+  transition:border-color 0.2s;font-family:inherit
+}
+input:focus,select:focus,textarea:focus{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(26,58,92,0.12)}
+button{cursor:pointer;font-family:inherit}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;padding:11px 14px;font-size:11px;letter-spacing:0.7px;color:var(--navy);font-weight:700;background:var(--navy-lighter);border-bottom:2px solid var(--border2)}
+td{text-align:left;padding:10px 14px;font-size:13px;color:var(--text2);border-bottom:1px solid var(--border)}
+tr:hover td{background:var(--navy-lighter)}
+/* LAYOUT */
+.layout{display:flex;height:100vh;overflow:hidden}
+/* SIDEBAR */
+.sidebar{width:220px;min-height:100vh;background:var(--navy);display:flex;flex-direction:column;flex-shrink:0;transition:width 0.3s;box-shadow:3px 0 12px rgba(10,35,66,0.15)}
+.sidebar.collapsed{width:56px}
+.sidebar-logo{padding:1.25rem;border-bottom:1px solid rgba(255,255,255,0.1)}
+.sidebar-org{font-size:9px;letter-spacing:3px;color:var(--gold-mid);font-weight:700;margin-bottom:3px}
+.sidebar-title{font-size:14px;font-weight:700;color:#FFFFFF;line-height:1.35}
+.sidebar-sub{font-size:10px;color:rgba(255,255,255,0.45);margin-top:3px}
+.collapsed .sidebar-org,.collapsed .sidebar-title,.collapsed .sidebar-sub{display:none}
+.collapsed .sidebar-logo{display:flex;align-items:center;justify-content:center;padding:1.1rem 0}
+.collapsed .sidebar-logo::after{content:"U";font-size:18px;color:var(--gold-mid);font-weight:800}
+nav{flex:1;padding:0.5rem 0;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 1.1rem;font-size:13px;color:rgba(255,255,255,0.6);border:none;background:transparent;width:100%;border-left:3px solid transparent;cursor:pointer;transition:all 0.15s;text-align:left}
+.nav-item:hover{color:#FFFFFF;background:rgba(255,255,255,0.07)}
+.nav-item.sub{padding-left:2rem;font-size:12px;border-left:3px solid transparent}
+.nav-item.sub.active{border-left-color:var(--gold-mid);color:#fff}
+.nav-item.active{color:#FFFFFF;background:rgba(201,168,76,0.18);border-left-color:var(--gold-mid);font-weight:600}
+.nav-icon{font-size:16px;flex-shrink:0;width:20px;text-align:center}
+.collapsed .nav-label{display:none}
+.collapsed .nav-item{justify-content:center;padding:11px 0}
+.sidebar-footer{padding:0.75rem 1rem;border-top:1px solid rgba(255,255,255,0.1)}
+.sidebar-footer button{background:transparent;border:none;color:rgba(255,255,255,0.35);font-size:11px;cursor:pointer;width:100%;text-align:right}
+.collapsed .sidebar-footer button{text-align:center}
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:54px;background:var(--white);border-bottom:2px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;flex-shrink:0;box-shadow:var(--shadow)}
+.topbar-title{font-size:15px;font-weight:700;color:var(--navy)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.period-badge{font-size:11px;color:var(--navy2);background:var(--navy-light);padding:4px 10px;border-radius:5px;font-weight:600;letter-spacing:0.3px;border:1px solid var(--border2)}
+.topbar-btn{background:var(--white);border:2px solid var(--border2);color:var(--navy2);padding:6px 14px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s}
+.topbar-btn:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--gold-mid)}
+.banner{background:var(--gold-light);border-bottom:1px solid var(--gold-border,#E0C870);padding:8px 1.5rem;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--amber)}
+.banner strong{font-weight:700}
+.page{flex:1;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:1.25rem}
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.25rem;box-shadow:var(--shadow)}
+.card-sm{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1rem;box-shadow:var(--shadow)}
+.card-hover{transition:border-color 0.2s,box-shadow 0.2s,transform 0.2s;cursor:pointer}
+.card-hover:hover{border-color:var(--navy2);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+/* GRIDS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:0.875rem}
+/* STATUS BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;border:1px solid transparent}
+.badge-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+.badge-green{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+.badge-amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-border)}
+.badge-red{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+.dot-green{background:var(--green)}
+.dot-amber{background:var(--amber)}
+.dot-red{background:var(--red)}
+/* NUMBERS */
+.big-num{font-size:44px;font-weight:800;line-height:1}
+.med-num{font-size:28px;font-weight:800;line-height:1}
+/* BUTTONS */
+.btn{padding:10px 20px;border-radius:8px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:7px;transition:all 0.15s;border:2px solid transparent;cursor:pointer}
+.btn:hover{transform:scale(0.99);opacity:0.9}
+.btn-primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn-primary:hover{background:var(--navy2)}
+.btn-ghost{background:var(--white);color:var(--navy);border:2px solid var(--navy)!important;border-radius:8px;padding:10px 20px;font-size:14px;font-weight:700}
+.btn-sm{padding:5px 12px;font-size:12px;font-weight:600;border-radius:6px;background:var(--navy-light);color:var(--navy2);border:1px solid var(--border2);cursor:pointer}
+.btn-sm:hover{background:var(--navy);color:#fff}
+/* PROGRESS */
+.prog-bg{background:var(--border);border-radius:4px;height:7px;overflow:hidden}
+.prog-bar{height:100%;border-radius:4px;transition:width 0.8s ease}
+/* SECTION HEADING */
+.sec-head{font-size:11px;letter-spacing:1px;color:var(--muted);font-weight:700;margin-bottom:0.875rem;text-transform:uppercase}
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:0.75rem 0}
+/* ALERT ROW */
+.alert-row{display:flex;align-items:center;gap:1rem;padding:10px 14px;background:var(--red-bg);border-radius:8px;border:1px solid var(--red-border);font-size:13px}
+.alert-dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0}
+/* CHARTS */
+.chart-svg{display:block;overflow:visible}
+/* LEGEND */
+.legend-row{display:flex;gap:1.25rem;flex-wrap:wrap;margin-top:0.75rem}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);font-weight:600}
+.legend-line{width:20px;height:3px;border-radius:2px}
+/* FORM */
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:12px;letter-spacing:0.5px;color:var(--navy);font-weight:700}
+/* VARIANCE PREVIEW */
+.var-preview{margin-top:1rem;padding:12px 16px;background:var(--navy-lighter);border-radius:8px;border:1px solid var(--border);display:flex;gap:2rem;align-items:center;flex-wrap:wrap}
+/* SAVE MSG */
+.save-msg{font-size:13px;color:var(--green);font-weight:700;display:flex;align-items:center;gap:6px}
+/* STAT ROW */
+.stat-row{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+/* PILLAR TAG */
+.pillar-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px}
+/* HEADER STRIP */
+.page-header{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;box-shadow:var(--shadow);display:flex;align-items:center;gap:1.5rem}
+/* TABLE SCROLL */
+.table-wrap{overflow-x:auto}
+/* SCROLL SIDEBAR LIST */
+.scroll-list{max-height:520px;overflow-y:auto}
+/* FADE */
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn 0.3s ease forwards}
+/* PILLAR COLORS (for tags) */
+.pc-p1{color:#7A5A0A;background:#FFF0CC;border:1px solid #E8C870}
+.pc-p2{color:#1A4A7A;background:#E0EEFA;border:1px solid #90C0E8}
+.pc-p3{color:#1A6A40;background:#E0F5EB;border:1px solid #80D0A8}
+.pc-p4{color:#5A3A8A;background:#F0EAFA;border:1px solid #C0A0E8}
+.pc-p5{color:#8A5A00;background:#FFF0DC;border:1px solid #E8B870}
+/* HIGHLIGHT CELL */
+.cell-pos{color:var(--green);font-weight:700}
+.cell-neg{color:var(--red);font-weight:700}
+/* CARD LABEL */
+.card-label{font-size:11px;letter-spacing:0.5px;color:var(--muted);font-weight:700;margin-bottom:6px;text-transform:uppercase}
+/* SCORE LABEL */
+.score-on{color:var(--green);font-weight:800}
+.score-att{color:var(--amber);font-weight:800}
+.score-risk{color:var(--red);font-weight:800}
+/* TOP STRIP */
+.top-strip{background:var(--navy);color:#fff;padding:6px 1.5rem;font-size:11px;letter-spacing:2px;font-weight:700;text-align:center}
+/* RESPONSIVE HELPERS */
+@media(max-width:1200px){.grid-5{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const PILLARS=[
+  {id:"p1",name:"State Participation Portfolio",short:"State Participation",color:"#8B6914",bar:"#C9A84C",cls:"pc-p1",icon:"◈"},
+  {id:"p2",name:"Commercial Footprint & Value Addition",short:"Commercial Footprint",color:"#1A4A7A",bar:"#4A9EE0",cls:"pc-p2",icon:"◎"},
+  {id:"p3",name:"Institutional Capacity & Systems",short:"Institutional Capacity",color:"#1A6A40",bar:"#2ECC8A",cls:"pc-p3",icon:"◉"},
+  {id:"p4",name:"Market Intelligence & Research",short:"Market Intelligence",color:"#5A3A8A",bar:"#9B72E8",cls:"pc-p4",icon:"◇"},
+  {id:"p5",name:"Commercial Risk Management",short:"Risk Management",color:"#8A5A00",bar:"#F5A623",cls:"pc-p5",icon:"◆"},
+];
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const YEARS=[2024,2025,2026];
+const NAV=[
+  {id:"overview",label:"Executive Overview",icon:"⬡"},
+  {id:"p1",label:"State Participation",icon:"◈"},
+  {id:"sp-overview",label:"↳ Portfolio Overview",icon:"◉",sub:true},
+  {id:"sp-projects",label:"↳ Project Roadmaps",icon:"◎",sub:true},
+  {id:"p2",label:"Commercial Footprint",icon:"◎"},
+  {id:"p3",label:"Institutional Capacity",icon:"◉"},
+  {id:"p4",label:"Market Intelligence",icon:"◇"},
+  {id:"market-intel",label:"↳ Commodity Intelligence",icon:"◈",sub:true},
+  {id:"p5",label:"Risk Management",icon:"◆"},
+  {id:"data-entry",label:"Data Entry",icon:"⊕"},
+  {id:"history",label:"Data Archive",icon:"≡"},
+];
+const SEED=[
+  {id:"k1",pillar:"p1",name:"Eligible Licences Identified",unit:"count",target:20,actual:14,month:"Mar",year:2025,status:"Amber",owner:"Portfolio Team",comments:"Pending regulatory review of 6 additional licences",updated:"2025-03-31"},
+  {id:"k2",pillar:"p1",name:"MPSAs Completed",unit:"count",target:5,actual:3,month:"Mar",year:2025,status:"Amber",owner:"Legal & Compliance",comments:"Two MPSAs delayed pending cabinet approval",updated:"2025-03-31"},
+  {id:"k3",pillar:"p1",name:"MPSAs in Negotiation",unit:"count",target:8,actual:9,month:"Mar",year:2025,status:"Green",owner:"Portfolio Team",comments:"Ahead of target. One new negotiation initiated.",updated:"2025-03-31"},
+  {id:"k4",pillar:"p1",name:"Equity Stake Value (USD M)",unit:"USD M",target:120,actual:98,month:"Mar",year:2025,status:"Amber",owner:"Finance",comments:"Market valuation reflects current commodity prices",updated:"2025-03-31"},
+  {id:"k5",pillar:"p1",name:"Portfolio IRR (%)",unit:"%",target:18,actual:15.4,month:"Mar",year:2025,status:"Amber",owner:"Finance",comments:"IRR improving as projects advance to production",updated:"2025-03-31"},
+  {id:"k6",pillar:"p1",name:"Active Projects",unit:"count",target:12,actual:12,month:"Mar",year:2025,status:"Green",owner:"Portfolio Team",comments:"All 12 projects on track",updated:"2025-03-31"},
+  {id:"k7",pillar:"p1",name:"Mineral Dividends (USD M)",unit:"USD M",target:8,actual:4.2,month:"Mar",year:2025,status:"Red",owner:"Finance",comments:"Delayed disbursement from 2 operations",updated:"2025-03-31"},
+  {id:"k8",pillar:"p2",name:"Partnerships Signed",unit:"count",target:6,actual:7,month:"Mar",year:2025,status:"Green",owner:"Business Dev",comments:"Strong pipeline. One partnership from regional outreach.",updated:"2025-03-31"},
+  {id:"k9",pillar:"p2",name:"Offtake Agreements",unit:"count",target:4,actual:3,month:"Mar",year:2025,status:"Amber",owner:"Commercial Team",comments:"One agreement under final review",updated:"2025-03-31"},
+  {id:"k10",pillar:"p2",name:"Value-Add Projects",unit:"count",target:3,actual:2,month:"Mar",year:2025,status:"Amber",owner:"Business Dev",comments:"Third project scoping in progress",updated:"2025-03-31"},
+  {id:"k11",pillar:"p2",name:"Trading Revenue (USD M)",unit:"USD M",target:15,actual:18.2,month:"Mar",year:2025,status:"Green",owner:"Commercial Team",comments:"Exceeded target due to favourable gold prices",updated:"2025-03-31"},
+  {id:"k12",pillar:"p2",name:"Deals Closed",unit:"count",target:5,actual:5,month:"Mar",year:2025,status:"Green",owner:"Business Dev",comments:"On target. Q2 pipeline strong.",updated:"2025-03-31"},
+  {id:"k13",pillar:"p2",name:"JV Opportunities Assessed",unit:"count",target:10,actual:8,month:"Mar",year:2025,status:"Amber",owner:"Strategy",comments:"2 assessments pending data room access",updated:"2025-03-31"},
+  {id:"k14",pillar:"p3",name:"Staff Trained",unit:"count",target:30,actual:34,month:"Mar",year:2025,status:"Green",owner:"HR",comments:"Training programme exceeded target",updated:"2025-03-31"},
+  {id:"k15",pillar:"p3",name:"Policies Developed",unit:"count",target:4,actual:4,month:"Mar",year:2025,status:"Green",owner:"Governance",comments:"All Q1 policies approved",updated:"2025-03-31"},
+  {id:"k16",pillar:"p3",name:"SOPs Completed",unit:"count",target:8,actual:6,month:"Mar",year:2025,status:"Amber",owner:"Operations",comments:"2 SOPs pending departmental sign-off",updated:"2025-03-31"},
+  {id:"k17",pillar:"p3",name:"Database Completeness (%)",unit:"%",target:85,actual:72,month:"Mar",year:2025,status:"Amber",owner:"IT Systems",comments:"Data migration for legacy records ongoing",updated:"2025-03-31"},
+  {id:"k18",pillar:"p3",name:"Systems Launched",unit:"count",target:2,actual:2,month:"Mar",year:2025,status:"Green",owner:"IT Systems",comments:"ERP module and GIS system live",updated:"2025-03-31"},
+  {id:"k19",pillar:"p3",name:"Reporting Turnaround (days)",unit:"days",target:5,actual:7,month:"Mar",year:2025,status:"Red",owner:"Reporting",comments:"Delays due to data validation bottlenecks",updated:"2025-03-31"},
+  {id:"k20",pillar:"p4",name:"Research Reports Produced",unit:"count",target:4,actual:5,month:"Mar",year:2025,status:"Green",owner:"Research Team",comments:"Additional cobalt market brief completed",updated:"2025-03-31"},
+  {id:"k21",pillar:"p4",name:"Business Proposals Completed",unit:"count",target:3,actual:2,month:"Mar",year:2025,status:"Amber",owner:"Strategy",comments:"One proposal awaiting MD review",updated:"2025-03-31"},
+  {id:"k22",pillar:"p4",name:"Investment Briefs Submitted",unit:"count",target:5,actual:6,month:"Mar",year:2025,status:"Green",owner:"Research Team",comments:"Strong performance. Board praised quality.",updated:"2025-03-31"},
+  {id:"k23",pillar:"p4",name:"Opportunities Identified",unit:"count",target:8,actual:7,month:"Mar",year:2025,status:"Amber",owner:"Business Dev",comments:"One opportunity dropped — viability concerns",updated:"2025-03-31"},
+  {id:"k24",pillar:"p4",name:"Commodity Updates Issued",unit:"count",target:12,actual:12,month:"Mar",year:2025,status:"Green",owner:"Research Team",comments:"Monthly updates issued on time",updated:"2025-03-31"},
+  {id:"k25",pillar:"p5",name:"Risk Assessments Completed",unit:"count",target:10,actual:9,month:"Mar",year:2025,status:"Amber",owner:"Risk Team",comments:"One deferred to Q2 pending data",updated:"2025-03-31"},
+  {id:"k26",pillar:"p5",name:"Projects with Risk Registers (%)",unit:"%",target:100,actual:83,month:"Mar",year:2025,status:"Amber",owner:"Risk Team",comments:"2 projects yet to formalise risk registers",updated:"2025-03-31"},
+  {id:"k27",pillar:"p5",name:"High-Risk Issues Unresolved",unit:"count",target:0,actual:3,month:"Mar",year:2025,status:"Red",owner:"Risk Team",comments:"3 issues escalated — regulatory, contractual, FX",updated:"2025-03-31"},
+  {id:"k28",pillar:"p5",name:"Compliance Breaches",unit:"count",target:0,actual:1,month:"Mar",year:2025,status:"Red",owner:"Legal & Compliance",comments:"One reporting deadline breach. Remediation underway.",updated:"2025-03-31"},
+  {id:"k29",pillar:"p5",name:"Mitigation Actions Closed (%)",unit:"%",target:90,actual:78,month:"Mar",year:2025,status:"Amber",owner:"Risk Team",comments:"12 actions outstanding. Tracking weekly.",updated:"2025-03-31"},
+  {id:"k30",pillar:"p5",name:"Insurance Coverage (%)",unit:"%",target:100,actual:100,month:"Mar",year:2025,status:"Green",owner:"Finance",comments:"All assets fully insured",updated:"2025-03-31"},
+];
+// TREND is now calculated dynamically from real KPI data — see buildTrend()
+
+// ─── SUPABASE ────────────────────────────────────────────────────────────────
+const SB_URL="https://ohmudcbneboipijmfpgo.supabase.co";
+const SB_KEY="sb_publishable_FaG6t_MyyCJYwy7fTm_pSg_55_WYmZd";
+let sb=null;
+try{sb=window.supabase?.createClient(SB_URL,SB_KEY)}catch(e){}
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let S={
+  screen:"login",
+  page:"overview",
+  kpis:[],
+  collapsed:false,
+  editKpi:null,
+  formData:null,
+  fPillar:"all",fStatus:"all",fMonth:"all",fYear:"all",fSearch:"",
+  saveMsg:false,
+  user:null,
+  loginEmail:"",loginPass:"",loginErr:"",loginLoading:false,
+  dbReady:false,
+  miMineral:"Gold",
+  miData:{},
+  miLoading:false,
+  miError:null,
+  livePrices:{},
+  livePricesLoading:false,
+  livePricesLastFetch:null,
+  livePricesError:null,
+  metalPriceApiKey:"",
+  showApiKeyPrompt:false,
+};
+
+// ─── MINERAL DEFINITIONS ──────────────────────────────────────────────────────
+const MINERALS=[
+  {id:"Gold",color:"#8B6914",bar:"#C9A84C",icon:"◈"},
+  {id:"Cobalt",color:"#1A4A7A",bar:"#4A9EE0",icon:"◎"},
+  {id:"Copper",color:"#B04A00",bar:"#E0784A",icon:"◉"},
+  {id:"Iron Ore",color:"#5A1A1A",bar:"#B04040",icon:"◆"},
+  {id:"REE",color:"#5A3A8A",bar:"#9B72E8",icon:"◇"},
+  {id:"Phosphates",color:"#1A6A40",bar:"#2ECC8A",icon:"◈"},
+  {id:"Tin",color:"#2A4A6A",bar:"#5AA0C8",icon:"◎"},
+  {id:"Tungsten",color:"#4A4A1A",bar:"#9A9A3A",icon:"◉"},
+  {id:"Tantalite",color:"#6A2A5A",bar:"#C05AA0",icon:"◆"},
+  {id:"Limestone",color:"#5A5A3A",bar:"#A0A060",icon:"◇"},
+  {id:"Marble",color:"#4A2A6A",bar:"#8A5AC0",icon:"◈"},
+  {id:"Lithium",color:"#1A5A7A",bar:"#3AAAC0",icon:"◎"},
+  {id:"Nickel",color:"#3A5A2A",bar:"#70A050",icon:"◉"},
+  {id:"Graphite",color:"#3A3A3A",bar:"#787878",icon:"◆"},
+  {id:"Manganese",color:"#6A3A1A",bar:"#C07040",icon:"◇"},
+  {id:"Vermiculite",color:"#4A6A1A",bar:"#88B038",icon:"◈"},
+  {id:"Titanium",color:"#1A3A6A",bar:"#4A70C0",icon:"◎"},
+  {id:"Uranium",color:"#2A5A2A",bar:"#4A9A4A",icon:"◉"},
+];
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+const cVar=(t,a)=>{if(!t||t==0)return 0;return((a-t)/t*100).toFixed(1)};
+const cScore=kpis=>{if(!kpis.length)return 0;const p={Green:100,Amber:60,Red:20};return Math.round(kpis.reduce((s,k)=>s+(p[k.status]||0),0)/kpis.length)};
+const sColor=s=>s>=75?"var(--green)":s>=50?"var(--amber)":"var(--red)";
+const sLabel=s=>s>=75?"On Track":s>=50?"Needs Attention":"At Risk";
+const sCls=s=>s>=75?"score-on":s>=50?"score-att":"score-risk";
+const fmt=n=>{const x=parseFloat(n);if(isNaN(x))return n;return x%1===0?x.toLocaleString():x.toFixed(1)};
+const today=()=>new Date().toISOString().split("T")[0];
+const pl=id=>PILLARS.find(p=>p.id===id);
+const varCls=v=>parseFloat(v)>=0?"cell-pos":"cell-neg";
+
+// ─── DYNAMIC TREND BUILDER ────────────────────────────────────────────────────
+// Builds real 6-month trend from actual KPI data grouped by month+year
+const buildTrend=(kpis)=>{
+  if(!kpis||!kpis.length) return {data:[],months:[]};
+  // Get all unique month+year combinations present in data
+  const monthOrder=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const seen={};
+  kpis.forEach(k=>{
+    if(k.month&&k.year){
+      const key=k.month+"-"+k.year;
+      if(!seen[key]) seen[key]={month:k.month,year:k.year,
+        sortKey:k.year*100+monthOrder.indexOf(k.month)};
+    }
+  });
+  // Sort chronologically and take last 6 months
+  const periods=Object.values(seen)
+    .sort((a,b)=>a.sortKey-b.sortKey)
+    .slice(-6);
+  if(!periods.length) return {data:[],months:[]};
+  // For each period calculate pillar scores
+  const data=periods.map(p=>{
+    const row={month:p.month};
+    PILLARS.forEach(pl=>{
+      const pk=kpis.filter(k=>k.month===p.month&&k.year===p.year&&k.pillar===pl.id);
+      row[pl.id]=pk.length?cScore(pk):null;
+    });
+    return row;
+  });
+  const label=periods.length>=2
+    ?periods[0].month+" "+periods[0].year+" TO "+periods[periods.length-1].month+" "+periods[periods.length-1].year
+    :periods[0].month+" "+periods[0].year;
+  return {data,label};
+};
+
+// ─── SUPABASE DB OPS ─────────────────────────────────────────────────────────
+const dbLoad=async()=>{
+  if(!sb)return false;
+  try{
+    const{data,error}=await sb.from("kpi_records").select("*").order("updated",{ascending:false});
+    if(error)throw error;
+    S.kpis=data&&data.length>0?data:SEED;
+    S.dbReady=true;
+    return true;
+  }catch(e){
+    console.error("DB load error:",e.message);
+    // Table may not exist yet — show setup instructions
+    S.kpis=SEED;
+    S.dbReady=false;
+    return false;
+  }
+};
+const dbSave=async(rec)=>{
+  if(!sb||!S.dbReady)return;
+  try{await sb.from("kpi_records").upsert(rec)}catch(e){console.error("Save error:",e.message)}
+};
+const dbDelete=async(id)=>{
+  if(!sb||!S.dbReady)return;
+  try{await sb.from("kpi_records").delete().eq("id",id)}catch(e){console.error("Delete error:",e.message)}
+};
+
+// ─── SQL SETUP SCRIPT ─────────────────────────────────────────────────────────
+const SETUP_SQL=`create table if not exists kpi_records (
+  id text primary key,
+  pillar text,
+  name text,
+  unit text default 'count',
+  target numeric,
+  actual numeric,
+  month text,
+  year integer,
+  status text check (status in ('Green','Amber','Red')),
+  owner text,
+  comments text,
+  updated date default current_date,
+  created_at timestamptz default now()
+);
+alter table kpi_records enable row level security;
+create policy "Auth users can read" on kpi_records for select using (auth.role()='authenticated');
+create policy "Auth users can insert" on kpi_records for insert with check (auth.role()='authenticated');
+create policy "Auth users can update" on kpi_records for update using (auth.role()='authenticated');
+create policy "Auth users can delete" on kpi_records for delete using (auth.role()='authenticated');`;
+
+// ─── STATUS BADGE ─────────────────────────────────────────────────────────────
+const sBadge=s=>{
+  const m={Green:["badge-green","dot-green"],Amber:["badge-amber","dot-amber"],Red:["badge-red","dot-red"]};
+  const [bc,dc]=m[s]||["",""];
+  return `<span class="badge ${bc}"><span class="badge-dot ${dc}"></span>${s}</span>`;
+};
+
+// ─── PROGRESS BAR ─────────────────────────────────────────────────────────────
+const prog=(val,max=100,color)=>{
+  const pct=Math.min((val/max)*100,100);
+  const col=color||(pct>=75?"var(--green)":pct>=50?"var(--amber)":"var(--red)");
+  return `<div class="prog-bg"><div class="prog-bar" style="width:${pct}%;background:${col}"></div></div>`;
+};
+
+// ─── GAUGE SVG ────────────────────────────────────────────────────────────────
+const gauge=(score,size=88)=>{
+  const r=(size-12)/2,cx=size/2,cy=size/2,circ=2*Math.PI*r;
+  const fill=(score/100)*circ*0.75,col=sColor(score),rot=`rotate(135 ${cx} ${cy})`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#E5EAF0" stroke-width="8"
+      stroke-dasharray="${circ*0.75} ${circ*0.25}" stroke-dashoffset="${circ*0.125}" stroke-linecap="round" transform="${rot}"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="8"
+      stroke-dasharray="${fill} ${circ-fill}" stroke-dashoffset="${circ*0.125}" stroke-linecap="round" transform="${rot}"/>
+    <text x="${cx}" y="${cy+1}" text-anchor="middle" dominant-baseline="middle"
+      fill="${col}" font-size="${size*0.24}" font-weight="800" font-family="Segoe UI,Arial,sans-serif">${score}</text>
+    <text x="${cx}" y="${cy+size*0.2}" text-anchor="middle" dominant-baseline="middle"
+      fill="#6B7A90" font-size="${size*0.11}" font-family="Segoe UI,Arial,sans-serif">score</text>
+  </svg>`;
+};
+
+// ─── LINE CHART ────────────────────────────────────────────────────────────────
+const lineChart=(data,keys,colors,w=560,h=170)=>{
+  if(!data||data.length===0) return `<div style="text-align:center;padding:2rem;color:var(--muted);font-size:13px">No trend data yet. Data will appear here once you have entries across multiple months.</div>`;
+  if(data.length===1) return `<div style="text-align:center;padding:2rem;color:var(--muted);font-size:13px">Only one month of data so far. Trend line will appear as more monthly data is entered.</div>`;
+  const pad={t:15,r:20,b:30,l:35},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
+  const allVals=keys.flatMap(k=>data.map(d=>d[k])).filter(v=>v!==null&&v!==undefined);
+  if(!allVals.length) return "";
+  const mn=Math.min(...allVals)-8,mx=Math.max(...allVals)+8;
+  const xi=i=>(i/(data.length-1))*cw+pad.l;
+  const yi=v=>ch-(((v-mn)/(mx-mn))*ch)+pad.t;
+  let lines="",dots="",xlabels="",grid="";
+  [50,60,70,80,90,100].forEach(v=>{
+    if(v>=mn&&v<=mx){
+      const y=yi(v);
+      grid+=`<line x1="${pad.l}" y1="${y}" x2="${cw+pad.l}" y2="${y}" stroke="#E5EAF0" stroke-width="1"/>`;
+      grid+=`<text x="${pad.l-5}" y="${y}" text-anchor="end" dominant-baseline="middle" fill="#6B7A90" font-size="10" font-family="Segoe UI,Arial">${v}</text>`;
+    }
+  });
+  data.forEach((d,i)=>{
+    xlabels+=`<text x="${xi(i)}" y="${h-4}" text-anchor="middle" fill="#4A5568" font-size="11" font-weight="600" font-family="Segoe UI,Arial">${d.month}</text>`;
+  });
+  keys.forEach((k,ki)=>{
+    // Build segments — skip gaps where value is null
+    let seg="",inSeg=false;
+    data.forEach((d,i)=>{
+      if(d[k]===null||d[k]===undefined){inSeg=false;return;}
+      if(!inSeg){seg+=`M${xi(i)},${yi(d[k])} `;inSeg=true;}
+      else{seg+=`L${xi(i)},${yi(d[k])} `;}
+      dots+=`<circle cx="${xi(i)}" cy="${yi(d[k])}" r="4" fill="${colors[ki]}" stroke="white" stroke-width="2"/>`;
+    });
+    if(seg) lines+=`<path d="${seg}" fill="none" stroke="${colors[ki]}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  });
+  return `<svg class="chart-svg" width="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">${grid}${xlabels}${lines}${dots}</svg>`;
+};
+
+// ─── BAR CHART — horizontal layout, full labels, easy to read ────────────────
+const barChart=(items,color)=>{
+  if(!items.length)return"";
+  const rowH=44, padL=200, padR=120, padT=20, padB=20;
+  const w=700, barArea=w-padL-padR;
+  const h=padT+items.length*rowH+padB;
+  const maxV=Math.max(...items.flatMap(i=>[i.target,i.actual]),1);
+  const xi=v=>Math.max(0,(v/maxV)*barArea);
+  let rows="",gridLines="",xLabels="";
+  // Grid lines and x-axis labels
+  [0,25,50,75,100].forEach(p=>{
+    const v=Math.round(maxV*p/100);
+    const x=padL+(p/100)*barArea;
+    gridLines+=`<line x1="${x}" y1="${padT}" x2="${x}" y2="${h-padB}" stroke="#E5EAF0" stroke-width="1"/>`;
+    xLabels+=`<text x="${x}" y="${h-5}" text-anchor="middle" fill="#6B7A90" font-size="10" font-family="Segoe UI,Arial">${v}</text>`;
+  });
+  // Rows
+  items.forEach((item,i)=>{
+    const y=padT+i*rowH;
+    const bh=14;
+    const tw=xi(item.target), aw=xi(item.actual);
+    const v=item.target>0?((item.actual-item.target)/item.target*100).toFixed(1):0;
+    const vCol=parseFloat(v)>=0?"#1A7A4A":"#B91C1C";
+    const rowBg=i%2===0?"#F8FAFC":"#FFFFFF";
+    rows+=`<rect x="0" y="${y}" width="${w}" height="${rowH}" fill="${rowBg}"/>`;
+    // KPI name — full, no truncation
+    rows+=`<text x="${padL-10}" y="${y+rowH/2-5}" text-anchor="end" dominant-baseline="middle" fill="#0A2342" font-size="12" font-weight="600" font-family="Segoe UI,Arial">${item.name}</text>`;
+    // Target bar
+    rows+=`<rect x="${padL}" y="${y+6}" width="${tw}" height="${bh}" fill="#D1DAEA" rx="3"/>`;
+    rows+=`<text x="${padL+tw+4}" y="${y+6+bh/2}" dominant-baseline="middle" fill="#6B7A90" font-size="10" font-family="Segoe UI,Arial">${item.target}</text>`;
+    // Actual bar
+    rows+=`<rect x="${padL}" y="${y+6+bh+3}" width="${aw}" height="${bh}" fill="${color}" rx="3" opacity="0.9"/>`;
+    rows+=`<text x="${padL+aw+4}" y="${y+6+bh+3+bh/2}" dominant-baseline="middle" fill="${color}" font-size="10" font-weight="700" font-family="Segoe UI,Arial">${item.actual}</text>`;
+    // Variance badge
+    rows+=`<text x="${w-padR+8}" y="${y+rowH/2}" dominant-baseline="middle" fill="${vCol}" font-size="11" font-weight="700" font-family="Segoe UI,Arial">${parseFloat(v)>=0?"+":""}${v}%</text>`;
+  });
+  // Legend
+  const ly=padT-12;
+  const legend=`
+    <rect x="${padL}" y="${ly}" width="12" height="8" fill="#D1DAEA" rx="2"/>
+    <text x="${padL+16}" y="${ly+7}" fill="#4A5568" font-size="11" font-family="Segoe UI,Arial">Target</text>
+    <rect x="${padL+70}" y="${ly}" width="12" height="8" fill="${color}" rx="2" opacity="0.9"/>
+    <text x="${padL+86}" y="${ly+7}" fill="#4A5568" font-size="11" font-family="Segoe UI,Arial">Actual</text>
+    <text x="${w-padR+8}" y="${ly+7}" fill="#4A5568" font-size="11" font-family="Segoe UI,Arial">Variance</text>`;
+  return `<div style="overflow-x:auto">
+    <svg width="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" style="min-width:500px">
+      ${rows}${gridLines}${xLabels}${legend}
+    </svg>
+  </div>`;
+};
+
+// ─── DONUT CHART ──────────────────────────────────────────────────────────────
+const donut=(slices,size=88)=>{
+  const cx=size/2,cy=size/2,r=size*0.37,ri=size*0.22;
+  let start=-Math.PI/2,paths="";
+  const total=slices.reduce((s,v)=>s+v.val,0)||1;
+  slices.forEach(s=>{
+    if(!s.val)return;
+    const angle=(s.val/total)*Math.PI*2;
+    const x1=cx+Math.cos(start)*r,y1=cy+Math.sin(start)*r;
+    const x2=cx+Math.cos(start+angle)*r,y2=cy+Math.sin(start+angle)*r;
+    const xi1=cx+Math.cos(start)*ri,yi1=cy+Math.sin(start)*ri;
+    const xi2=cx+Math.cos(start+angle)*ri,yi2=cy+Math.sin(start+angle)*ri;
+    const lg=angle>Math.PI?1:0;
+    paths+=`<path d="M${xi1},${yi1} L${x1},${y1} A${r},${r} 0 ${lg},1 ${x2},${y2} L${xi2},${yi2} A${ri},${ri} 0 ${lg},0 ${xi1},${yi1}" fill="${s.color}" stroke="white" stroke-width="2"/>`;
+    start+=angle;
+  });
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${paths}</svg>`;
+};
+
+// ─── OVERVIEW PAGE ─────────────────────────────────────────────────────────────
+const renderOverview=()=>{
+  const kpis=S.kpis,overall=cScore(kpis);
+  const greens=kpis.filter(k=>k.status==="Green").length;
+  const ambers=kpis.filter(k=>k.status==="Amber").length;
+  const reds=kpis.filter(k=>k.status==="Red").length;
+  const alerts=kpis.filter(k=>k.status==="Red");
+  const pscores=PILLARS.map(p=>{
+    const pk=kpis.filter(k=>k.pillar===p.id);
+    return {...p,score:cScore(pk),g:pk.filter(k=>k.status==="Green").length,a:pk.filter(k=>k.status==="Amber").length,r:pk.filter(k=>k.status==="Red").length};
+  });
+  return `
+  <div class="fade-in" style="display:flex;flex-direction:column;gap:1.25rem">
+    <!-- Overall score + stat cards -->
+    <div style="display:grid;grid-template-columns:300px 1fr 1fr 1fr 110px;gap:1rem">
+      <div class="card" style="display:flex;align-items:center;gap:1.1rem;border-left:5px solid var(--navy)">
+        ${gauge(overall,88)}
+        <div>
+          <div class="card-label">OVERALL PERFORMANCE</div>
+          <div class="big-num" style="font-size:22px;color:${sColor(overall)}">${sLabel(overall)}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px">${new Date().toLocaleDateString("en-GB",{month:"long",year:"numeric"})} &nbsp;·&nbsp; ${kpis.length} KPIs tracked</div>
+        </div>
+      </div>
+      <div class="card" style="border-left:5px solid var(--green)">
+        <div class="card-label">ON TRACK</div>
+        <div class="stat-row"><span class="big-num" style="color:var(--green)">${greens}</span><span style="font-size:14px;color:var(--muted)">KPIs</span></div>
+        ${prog(greens,kpis.length,"var(--green)")}
+        <div style="font-size:12px;color:var(--muted);margin-top:6px">${Math.round(greens/kpis.length*100)}% of all KPIs</div>
+      </div>
+      <div class="card" style="border-left:5px solid var(--amber)">
+        <div class="card-label">NEEDS ATTENTION</div>
+        <div class="stat-row"><span class="big-num" style="color:var(--amber)">${ambers}</span><span style="font-size:14px;color:var(--muted)">KPIs</span></div>
+        ${prog(ambers,kpis.length,"var(--amber)")}
+        <div style="font-size:12px;color:var(--muted);margin-top:6px">${Math.round(ambers/kpis.length*100)}% of all KPIs</div>
+      </div>
+      <div class="card" style="border-left:5px solid var(--red)">
+        <div class="card-label">AT RISK</div>
+        <div class="stat-row"><span class="big-num" style="color:var(--red)">${reds}</span><span style="font-size:14px;color:var(--muted)">KPIs</span></div>
+        ${prog(reds,kpis.length,"var(--red)")}
+        <div style="font-size:12px;color:var(--muted);margin-top:6px">${Math.round(reds/kpis.length*100)}% of all KPIs</div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">
+        ${donut([{val:greens,color:"#1A7A4A"},{val:ambers,color:"#8B5E00"},{val:reds,color:"#B91C1C"}],88)}
+        <div style="font-size:10px;color:var(--muted);font-weight:700;text-align:center">STATUS<br>MIX</div>
+      </div>
+    </div>
+
+    <!-- 6-month trend -->
+    <div class="card">
+      ${(()=>{
+        const {data,label}=buildTrend(kpis);
+        const heading=label?`6-MONTH PILLAR PERFORMANCE TREND — ${label.toUpperCase()}`:"PILLAR PERFORMANCE TREND";
+        return `<div class="sec-head">${heading}</div>
+        ${lineChart(data,["p1","p2","p3","p4","p5"],PILLARS.map(p=>p.bar))}
+        ${data&&data.length>=2?`<div class="legend-row">
+          ${PILLARS.map(p=>`<div class="legend-item"><div class="legend-line" style="background:${p.bar}"></div>${p.short}</div>`).join("")}
+        </div>`:""}`;
+      })()}
+    </div>
+
+    <!-- Pillar cards -->
+    <div>
+      <div class="sec-head">STRATEGIC PILLAR PERFORMANCE — CLICK ANY CARD TO DRILLDOWN</div>
+      <div class="grid-5">
+        ${pscores.map(p=>`
+        <div class="card card-hover" onclick="navigate('${p.id}')" style="border-top:4px solid ${p.bar}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+            <span style="font-size:20px;color:${p.color}">${p.icon}</span>
+            <span class="med-num ${sCls(p.score)}" style="color:${sColor(p.score)}">${p.score}</span>
+          </div>
+          <div style="font-size:13px;color:var(--text2);font-weight:700;margin-bottom:10px;line-height:1.35">${p.short}</div>
+          ${prog(p.score,100,p.bar)}
+          <div style="display:flex;gap:10px;margin-top:10px;font-size:12px;font-weight:700">
+            <span style="color:var(--green)">✓ ${p.g}</span>
+            <span style="color:var(--amber)">~ ${p.a}</span>
+            <span style="color:var(--red)">✕ ${p.r}</span>
+          </div>
+        </div>`).join("")}
+      </div>
+    </div>
+
+    ${alerts.length?`
+    <!-- Alerts -->
+    <div class="card" style="border:2px solid var(--red-border)">
+      <div class="sec-head" style="color:var(--red)">⚠ KEY ALERTS — IMMEDIATE ACTION REQUIRED</div>
+      <div style="display:flex;flex-direction:column;gap:0.625rem">
+        ${alerts.map(a=>`
+        <div class="alert-row">
+          <div class="alert-dot"></div>
+          <div style="font-weight:700;color:var(--text);flex:1;min-width:140px;font-size:14px">${a.name}</div>
+          <div style="font-size:12px;color:var(--muted);min-width:130px">${pl(a.pillar)?.short}</div>
+          <div style="font-size:12px;color:var(--muted);min-width:110px">Owner: ${a.owner}</div>
+          <div style="font-size:12px;color:var(--text2);flex:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.comments}</div>
+          <button class="btn-sm" onclick="editKpiById('${a.id}')">Review</button>
+        </div>`).join("")}
+      </div>
+    </div>`:""}
+
+    <!-- Market Intelligence Snapshot -->
+    <div class="card" style="border-left:6px solid #9B72E8">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <div>
+          <div style="font-size:10px;letter-spacing:2px;color:#5A3A8A;font-weight:700;margin-bottom:2px">STRATEGIC PILLAR 4</div>
+          <div style="font-size:16px;font-weight:800;color:var(--navy)">◇ Market Intelligence Snapshot</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="background:var(--navy-light);color:var(--navy2);padding:4px 10px;border-radius:5px;font-size:11px;font-weight:700;border:1px solid var(--border2)">AI-Powered · On Demand</span>
+          <button class="btn-sm" onclick="navigate('market-intel')" style="background:#5A3A8A;color:#fff;border-color:#5A3A8A">Open Full Intelligence Hub →</button>
+        </div>
+      </div>
+      <!-- Mineral quick-price grid (static reference tiles) -->
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:1rem">
+        ${[
+          {m:"Gold",hint:"Central bank demand strong",col:"#8B6914",bar:"#C9A84C"},
+          {m:"Cobalt",hint:"EV supply chain pressure",col:"#1A4A7A",bar:"#4A9EE0"},
+          {m:"Copper",hint:"Green energy deficit",col:"#B04A00",bar:"#E0784A"},
+          {m:"Lithium",hint:"Oversupply weighing prices",col:"#1A5A7A",bar:"#3AAAC0"},
+          {m:"REE",hint:"China export curbs active",col:"#5A3A8A",bar:"#9B72E8"},
+          {m:"Uranium",hint:"Nuclear renaissance demand",col:"#2A5A2A",bar:"#4A9A4A"},
+        ].map(t=>`
+        <div onclick="navigate('market-intel');setTimeout(()=>window.selectMineral('${t.m}'),200)" style="background:var(--navy-lighter);border:1px solid var(--border);border-radius:8px;padding:10px 10px;cursor:pointer;border-top:3px solid ${t.bar};transition:box-shadow 0.15s" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow='none'">
+          <div style="font-size:11px;font-weight:800;color:${t.col};margin-bottom:4px">${t.m.toUpperCase()}</div>
+          <div style="font-size:10px;color:var(--muted);line-height:1.35">${t.hint}</div>
+          <div style="margin-top:6px;font-size:10px;color:${t.bar};font-weight:700">View Intel →</div>
+        </div>`).join("")}
+      </div>
+      <!-- Key headlines -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div style="background:var(--red-bg);border:1px solid var(--red-border);border-radius:8px;padding:10px 14px;display:flex;gap:10px;align-items:flex-start">
+          <span style="font-size:18px;flex-shrink:0">⚠</span>
+          <div>
+            <div style="font-size:12px;font-weight:800;color:var(--red);margin-bottom:3px">ACTIVE RESTRICTION — REE</div>
+            <div style="font-size:12px;color:var(--text2)">China tightened rare earth export quotas Q2 2025. Uganda REE deposits gain strategic premium as alternative supply source.</div>
+          </div>
+        </div>
+        <div style="background:var(--green-bg);border:1px solid var(--green-border);border-radius:8px;padding:10px 14px;display:flex;gap:10px;align-items:flex-start">
+          <span style="font-size:18px;flex-shrink:0">▲</span>
+          <div>
+            <div style="font-size:12px;font-weight:800;color:var(--green);margin-bottom:3px">OPPORTUNITY — COPPER &amp; COBALT</div>
+            <div style="font-size:12px;color:var(--text2)">EV and grid infrastructure demand driving 2025 supply deficits. Copper forecast +8% demand YoY through 2027. Cobalt rebounding on battery tech shifts.</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:10px;font-size:11px;color:var(--muted);text-align:right">18 minerals tracked · Click any mineral tile or open the full Intelligence Hub for live AI analysis</div>
+    </div>
+  </div>`;
+};
+
+// ─── PILLAR PAGE ──────────────────────────────────────────────────────────────
+const renderPillar=(pid)=>{
+  const p=pl(pid),pk=S.kpis.filter(k=>k.pillar===pid),score=cScore(pk);
+  const barData=pk.map(k=>({name:k.name,target:parseFloat(k.target)||0,actual:parseFloat(k.actual)||0}));
+  return `
+  <div class="fade-in" style="display:flex;flex-direction:column;gap:1.25rem">
+    <div class="page-header" style="border-left:6px solid ${p.bar}">
+      <span style="font-size:36px;color:${p.color}">${p.icon}</span>
+      <div style="flex:1">
+        <div style="font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:700;margin-bottom:3px">STRATEGIC PILLAR</div>
+        <h2 style="font-size:22px;font-weight:800;color:var(--navy);margin-bottom:4px">${p.name}</h2>
+        <div style="font-size:13px;color:var(--muted)">${pk.length} KPIs tracked &nbsp;·&nbsp; Reporting Period: ${new Date().toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</div>
+      </div>
+      <div style="text-align:center">
+        ${gauge(score,84)}
+        <div style="font-size:13px;font-weight:700;color:${sColor(score)};margin-top:4px">${sLabel(score)}</div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      ${[
+        {label:"ON TRACK",val:pk.filter(k=>k.status==="Green").length,col:"var(--green)",border:"var(--green-border)"},
+        {label:"NEEDS ATTENTION",val:pk.filter(k=>k.status==="Amber").length,col:"var(--amber)",border:"var(--amber-border)"},
+        {label:"AT RISK",val:pk.filter(k=>k.status==="Red").length,col:"var(--red)",border:"var(--red-border)"},
+      ].map(s=>`<div class="card" style="border-left:5px solid ${s.border};text-align:center">
+        <div class="card-label">${s.label}</div>
+        <div class="big-num" style="color:${s.col}">${s.val}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">KPIs</div>
+      </div>`).join("")}
+    </div>
+
+    <div class="card">
+      <div class="sec-head">TARGET vs ACTUAL — ALL KPIs THIS PERIOD</div>
+      ${barChart(barData,p.bar)}
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:1rem 1.25rem;border-bottom:2px solid var(--border);background:var(--navy-lighter)">
+        <div class="sec-head" style="margin:0">KPI DETAIL — ${new Date().toLocaleDateString("en-GB",{month:"long",year:"numeric"}).toUpperCase()}</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>KPI NAME</th><th>OWNER</th><th>TARGET</th><th>ACTUAL</th>
+            <th>VARIANCE</th><th>STATUS</th><th>COMMENTS</th><th>ACTION</th>
+          </tr></thead>
+          <tbody>
+            ${pk.map(k=>`<tr>
+              <td style="color:var(--navy);font-weight:600;max-width:180px">${k.name}</td>
+              <td>${k.owner}</td>
+              <td>${fmt(k.target)} <span style="font-size:11px;color:var(--muted)">${k.unit}</span></td>
+              <td style="font-weight:700">${fmt(k.actual)} <span style="font-size:11px;color:var(--muted)">${k.unit}</span></td>
+              <td class="${varCls(cVar(k.target,k.actual))}">${cVar(k.target,k.actual)>0?"+":""}${cVar(k.target,k.actual)}%</td>
+              <td>${sBadge(k.status)}</td>
+              <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted)">${k.comments}</td>
+              <td><button class="btn-sm" onclick="editKpiById('${k.id}')">Edit</button></td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+};
+
+// ─── DATA ENTRY PAGE ──────────────────────────────────────────────────────────
+const renderDataEntry=()=>{
+  const _now=new Date();
+  const _curMonth=MONTHS[_now.getMonth()];
+  const _curYear=_now.getFullYear();
+  const blank={pillar:"p1",name:"",unit:"count",target:"",actual:"",month:_curMonth,year:_curYear,status:"Green",owner:"",comments:""};
+  const f=S.formData||blank;
+  const isEdit=!!S.editKpi;
+  const v=(f.target&&f.actual)?cVar(f.target,f.actual):"—";
+  const units=["count","%","USD M","USD K","days","months","ratio"];
+  const recent=[...S.kpis].reverse().slice(0,14);
+  return `
+  <div class="fade-in" style="display:flex;gap:1.5rem">
+    <div style="flex:1">
+      <div class="card">
+        <div style="margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:2px solid var(--border)">
+          <div style="font-size:10px;letter-spacing:2px;color:var(--navy2);font-weight:700;margin-bottom:3px">${isEdit?"EDITING EXISTING KPI":"NEW KPI DATA ENTRY"}</div>
+          <h2 style="font-size:21px;font-weight:800;color:var(--navy)">${isEdit?"Update: "+f.name:"Enter Monthly KPI Data"}</h2>
+          <div style="font-size:13px;color:var(--muted);margin-top:3px">All fields marked * are required. Month defaults to the current month — you can change it to enter data for any period.</div>
+        </div>
+        <div class="grid-2" style="gap:1rem">
+          <div class="form-group" style="grid-column:span 2">
+            <label class="form-label">KPI NAME *</label>
+            <input id="f-name" value="${f.name||""}" placeholder="e.g. MPSAs Completed" oninput="updateForm('name',this.value)"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">STRATEGIC PILLAR *</label>
+            <select id="f-pillar" onchange="updateForm('pillar',this.value)">
+              ${PILLARS.map(p=>`<option value="${p.id}"${f.pillar===p.id?" selected":""}>${p.short}</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">KPI OWNER *</label>
+            <input id="f-owner" value="${f.owner||""}" placeholder="e.g. Portfolio Team" oninput="updateForm('owner',this.value)"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">REPORTING MONTH</label>
+            <select id="f-month" onchange="updateForm('month',this.value)">
+              ${MONTHS.map(m=>`<option${f.month===m?" selected":""}>${m}</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">YEAR</label>
+            <select id="f-year" onchange="updateForm('year',parseInt(this.value))">
+              ${YEARS.map(y=>`<option${f.year===y?" selected":""}>${y}</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">TARGET</label>
+            <input id="f-target" type="number" value="${f.target||""}" placeholder="0" oninput="updateForm('target',this.value)" onblur="autoStatus()"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">ACTUAL (this month)</label>
+            <input id="f-actual" type="number" value="${f.actual||""}" placeholder="0" oninput="updateForm('actual',this.value)" onblur="autoStatus()"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">UNIT OF MEASURE</label>
+            <select id="f-unit" onchange="updateForm('unit',this.value)">
+              ${units.map(u=>`<option${f.unit===u?" selected":""}>${u}</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">STATUS</label>
+            <select id="f-status" onchange="updateForm('status',this.value)">
+              <option value="Green"${f.status==="Green"?" selected":""}>Green — On Track</option>
+              <option value="Amber"${f.status==="Amber"?" selected":""}>Amber — Needs Attention</option>
+              <option value="Red"${f.status==="Red"?" selected":""}>Red — At Risk</option>
+            </select>
+          </div>
+          <div class="form-group" style="grid-column:span 2">
+            <label class="form-label">COMMENTS / NOTES</label>
+            <textarea id="f-comments" rows="3" placeholder="Add context, blockers, explanations, or next steps..." oninput="updateForm('comments',this.value)">${f.comments||""}</textarea>
+          </div>
+        </div>
+        ${f.target&&f.actual?`
+        <div class="var-preview">
+          <div>
+            <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:3px">CALCULATED VARIANCE</div>
+            <div style="font-size:20px;font-weight:800;color:${parseFloat(v)>=0?"var(--green)":"var(--red)"}">${v>0?"+":""}${v}%</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:5px">CURRENT STATUS</div>
+            ${sBadge(f.status)}
+          </div>
+          <button class="btn-sm" onclick="autoStatus()" style="margin-left:auto">Auto-detect Status from Variance</button>
+        </div>`:""}
+        <div style="display:flex;gap:0.875rem;margin-top:1.25rem;align-items:center;flex-wrap:wrap;padding-top:1rem;border-top:1px solid var(--border)">
+          <button class="btn btn-primary" onclick="saveEntry()">${isEdit?"✓ Update Record":"✓ Save KPI Entry"}</button>
+          ${isEdit?`<button class="btn btn-ghost" onclick="cancelEdit()">Cancel</button>`:""}
+          ${S.saveMsg?`<div class="save-msg">✓ Saved successfully</div>`:""}
+        </div>
+      </div>
+    </div>
+    <!-- Sidebar recent -->
+    <div style="width:275px;flex-shrink:0">
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:1rem 1.25rem;background:var(--navy-lighter);border-bottom:2px solid var(--border)">
+          <div class="sec-head" style="margin:0">RECENT ENTRIES</div>
+          <div style="font-size:11px;color:var(--muted)">Click any entry to edit</div>
+        </div>
+        <div class="scroll-list">
+          ${recent.map(k=>`
+          <div onclick="loadKpiForEdit('${k.id}')" style="padding:10px 1.1rem;border-bottom:1px solid var(--border);cursor:pointer;background:${S.editKpi?.id===k.id?"var(--navy-light)":"var(--white)"};transition:background 0.15s" onmouseover="this.style.background='var(--navy-lighter)'" onmouseout="this.style.background='${S.editKpi?.id===k.id?"var(--navy-light)":"var(--white)"}'">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:3px">
+              <div style="font-size:13px;color:var(--navy);font-weight:600;flex:1">${k.name}</div>
+              ${sBadge(k.status)}
+            </div>
+            <div style="font-size:11px;color:var(--muted)">${k.month} ${k.year} &nbsp;·&nbsp; ${pl(k.pillar)?.short}</div>
+          </div>`).join("")}
+        </div>
+      </div>
+    </div>
+  </div>`;
+};
+
+// ─── HISTORY PAGE ─────────────────────────────────────────────────────────────
+const renderHistory=()=>{
+  const{fPillar,fStatus,fMonth,fYear,fSearch}=S;
+  const filtered=S.kpis.filter(k=>{
+    if(fPillar!=="all"&&k.pillar!==fPillar)return false;
+    if(fStatus!=="all"&&k.status!==fStatus)return false;
+    if(fMonth!=="all"&&k.month!==fMonth)return false;
+    if(fYear!=="all"&&k.year!==parseInt(fYear))return false;
+    if(fSearch&&!k.name.toLowerCase().includes(fSearch.toLowerCase())&&!k.owner.toLowerCase().includes(fSearch.toLowerCase()))return false;
+    return true;
+  });
+  return `
+  <div class="fade-in" style="display:flex;flex-direction:column;gap:1.1rem">
+    <div class="page-header">
+      <div>
+        <div style="font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:700;margin-bottom:3px">ARCHIVE</div>
+        <h2 style="font-size:22px;font-weight:800;color:var(--navy)">Historical KPI Data</h2>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px">${S.kpis.length} total records across all pillars and periods</div>
+      </div>
+    </div>
+    <div class="card" style="padding:1rem 1.25rem">
+      <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap">
+        <input style="width:200px" placeholder="Search KPI name or owner…" value="${fSearch}" oninput="setF('fSearch',this.value)"/>
+        <select style="width:180px" onchange="setF('fPillar',this.value)">
+          <option value="all">All Pillars</option>
+          ${PILLARS.map(p=>`<option value="${p.id}"${fPillar===p.id?" selected":""}>${p.short}</option>`).join("")}
+        </select>
+        <select style="width:160px" onchange="setF('fStatus',this.value)">
+          <option value="all">All Statuses</option>
+          <option value="Green"${fStatus==="Green"?" selected":""}>Green — On Track</option>
+          <option value="Amber"${fStatus==="Amber"?" selected":""}>Amber</option>
+          <option value="Red"${fStatus==="Red"?" selected":""}>Red — At Risk</option>
+        </select>
+        <select style="width:120px" onchange="setF('fMonth',this.value)">
+          <option value="all">All Months</option>
+          ${MONTHS.map(m=>`<option${fMonth===m?" selected":""}>${m}</option>`).join("")}
+        </select>
+        <select style="width:100px" onchange="setF('fYear',this.value)">
+          <option value="all">All Years</option>
+          ${YEARS.map(y=>`<option${fYear==y?" selected":""}>${y}</option>`).join("")}
+        </select>
+        <div style="margin-left:auto;display:flex;gap:0.5rem;align-items:center">
+          <span style="font-size:13px;color:var(--muted);font-weight:600">${filtered.length} of ${S.kpis.length} records</span>
+          <button class="btn-sm" onclick="setF('fSearch','');setF('fPillar','all');setF('fStatus','all');setF('fMonth','all');setF('fYear','all')">Clear Filters</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>PERIOD</th><th>PILLAR</th><th>KPI NAME</th><th>OWNER</th>
+            <th>TARGET</th><th>ACTUAL</th><th>VARIANCE</th><th>STATUS</th><th>LAST UPDATED</th><th>ACTIONS</th>
+          </tr></thead>
+          <tbody>
+            ${filtered.length?filtered.map(k=>{
+              const p=pl(k.pillar),v=cVar(k.target,k.actual);
+              return`<tr>
+                <td style="font-weight:700;color:var(--navy);white-space:nowrap">${k.month} ${k.year}</td>
+                <td><span class="pillar-tag ${p?.cls}">${p?.short}</span></td>
+                <td style="color:var(--navy);font-weight:600">${k.name}</td>
+                <td>${k.owner}</td>
+                <td>${fmt(k.target)} <span style="font-size:11px;color:var(--muted)">${k.unit}</span></td>
+                <td style="font-weight:700">${fmt(k.actual)} <span style="font-size:11px;color:var(--muted)">${k.unit}</span></td>
+                <td class="${varCls(v)}">${v>0?"+":""}${v}%</td>
+                <td>${sBadge(k.status)}</td>
+                <td style="font-size:12px;color:var(--muted)">${k.updated}</td>
+                <td style="white-space:nowrap">
+                  <button class="btn-sm" onclick="editKpiById('${k.id}')" style="margin-right:5px">Edit</button>
+                  <button class="btn-sm" onclick="deleteKpi('${k.id}','${k.name.replace(/'/g,"&#39;")}')" style="background:var(--red-bg);color:var(--red);border-color:var(--red-border)">Delete</button>
+                </td>
+              </tr>`;
+            }).join(""):`<tr><td colspan="10" style="text-align:center;padding:2.5rem;color:var(--muted);font-size:14px">No records match the selected filters.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+};
+
+// ─── ROADMAP STEPS TEMPLATE ───────────────────────────────────────────────────
+const ROADMAP_STEPS=[
+  {step:1,phase:"Initial Engagement & Alignment",activities:"Conduct initial meeting with Licensee; Present UNMC mandate and State participation framework; Agree on cooperation modalities and data sharing",outputs:"Meeting minutes; Agreed engagement framework",timeline:"Week 1 (2–3 days)",responsible:"CCIO / CLCA / CEEO"},
+  {step:2,phase:"Site Verification & Field Assessment",activities:"Conduct joint field visits; Inspect operations, infrastructure and development status; Engage technical and management teams",outputs:"Field visit report",timeline:"Week 1–2 (1 week)",responsible:"CCIO / CEEO"},
+  {step:3,phase:"Information Request & Data Collection",activities:"Issue formal information request; Collect geological, operational and financial data; Obtain legal and regulatory documentation",outputs:"Official request letter; Project information package; Legal/compliance documents",timeline:"Week 1–3 (2 weeks)",responsible:"CCIO / CLCA / CEEO"},
+  {step:4,phase:"Comprehensive Due Diligence",activities:"Establish internal multidisciplinary working group; Conduct technical, commercial, financial, legal and environmental assessments; Develop financial models; Define participation structure",outputs:"Due diligence report; Financial Model; Risk assessment; Term sheets",timeline:"Week 2–5 (3 weeks)",responsible:"CCIO / CLCA / CEEO"},
+  {step:5,phase:"Commercial Negotiation",activities:"Circulate term sheets to licensee and MEMD; Conduct negotiation of term sheets; Prepare board briefing papers",outputs:"Commercial Negotiation issues matrix; Board briefing papers",timeline:"Week 5–8 (3 weeks)",responsible:"CCIO / CLCA / CEEO"},
+  {step:6,phase:"Negotiation of PSA Terms",activities:"Negotiate detailed MPSA provisions",outputs:"PSA issues matrix; Agreed PSA terms; Marked-up draft MPSA",timeline:"Week 8–11 (3 weeks)",responsible:"CLCA"},
+  {step:7,phase:"Activation & Formalisation",activities:"Prepare legal documents; Final negotiations and approvals; Execute Mineral Production Sharing Agreement (MPSA)",outputs:"Approved and executed MPSA",timeline:"Week 12–14 (3 weeks)",responsible:"CLCA"},
+];
+
+// ─── SAMPLE PROJECTS ──────────────────────────────────────────────────────────
+const SAMPLE_PROJECTS=[
+  {id:"proj1",name:"Kilembe Copper Project",licensee:"Kilembe Mines Ltd",licence:"ML-2024-001",commodity:"Copper",location:"Kasese District",startDate:"2025-01-06",leadOfficer:"CCIO",targetWeeks:14,steps:[
+    {step:1,status:"Completed",startDate:"2025-01-06",endDate:"2025-01-08",notes:"Initial meeting held. Engagement framework agreed.",outputs:"Meeting minutes signed",targetDays:1},
+    {step:2,status:"Completed",startDate:"2025-01-09",endDate:"2025-01-16",notes:"Field visit completed. Operations inspected.",outputs:"Field visit report submitted",targetDays:3},
+    {step:3,status:"Completed",startDate:"2025-01-09",endDate:"2025-01-22",notes:"Full data package received.",outputs:"Project information package received",targetDays:103},
+    {step:4,status:"Completed",startDate:"2025-01-13",endDate:"2025-02-03",notes:"Due diligence concluded. Financial model validated.",outputs:"Due diligence report; Financial model",targetDays:21},
+    {step:5,status:"Completed",startDate:"2025-02-03",endDate:"2025-02-24",notes:"Term sheets negotiated and agreed.",outputs:"Negotiation issues matrix; Board paper",targetDays:62},
+    {step:6,status:"In Progress",startDate:"2025-02-24",endDate:null,notes:"MPSA draft under review by both parties.",outputs:"Draft MPSA marked up",targetDays:60},
+    {step:7,status:"Not Started",startDate:null,endDate:null,notes:"",outputs:""},
+  ]},
+  {id:"proj2",name:"Tororo Phosphate Project",licensee:"Tororo Minerals Corp",licence:"ML-2024-008",commodity:"Phosphate",location:"Tororo District",startDate:"2025-02-03",leadOfficer:"CEEO",targetWeeks:14,steps:[
+    {step:1,status:"Completed",startDate:"2025-02-03",endDate:"2025-02-05",notes:"Engagement framework agreed with licensee.",outputs:"Meeting minutes",targetDays:1},
+    {step:2,status:"Completed",startDate:"2025-02-06",endDate:"2025-02-13",notes:"Site visit conducted.",outputs:"Field visit report",targetDays:3},
+    {step:3,status:"In Progress",startDate:"2025-02-06",endDate:null,notes:"Awaiting full financial data package.",outputs:"Partial data received",targetDays:103},
+    {step:4,status:"Not Started",startDate:null,endDate:null,notes:"",outputs:""},
+    {step:5,status:"Not Started",startDate:null,endDate:null,notes:"",outputs:""},
+    {step:6,status:"Not Started",startDate:null,endDate:null,notes:"",outputs:""},
+    {step:7,status:"Not Started",startDate:null,endDate:null,notes:"",outputs:""},
+  ]},
+  {id:"proj3",name:"Makuutu Lithium Project",licensee:"Ionic Rare Earths Ltd",licence:"ML-2023-019",commodity:"Lithium / REE",location:"Buyende District",startDate:"2024-10-14",leadOfficer:"CCIO",targetWeeks:14,steps:[
+    {step:1,status:"Completed",startDate:"2024-10-14",endDate:"2024-10-16",notes:"Completed.",outputs:"Meeting minutes",targetDays:1},
+    {step:2,status:"Completed",startDate:"2024-10-17",endDate:"2024-10-24",notes:"Completed.",outputs:"Field visit report",targetDays:3},
+    {step:3,status:"Completed",startDate:"2024-10-17",endDate:"2024-10-31",notes:"Completed.",outputs:"Data package received",targetDays:103},
+    {step:4,status:"Completed",startDate:"2024-10-28",endDate:"2024-11-18",notes:"Completed.",outputs:"Due diligence report; Financial model",targetDays:21},
+    {step:5,status:"Completed",startDate:"2024-11-18",endDate:"2024-12-09",notes:"Completed.",outputs:"Issues matrix; Board paper",targetDays:62},
+    {step:6,status:"Completed",startDate:"2024-12-09",endDate:"2024-12-30",notes:"Completed.",outputs:"Agreed MPSA terms",targetDays:60},
+    {step:7,status:"Completed",startDate:"2025-01-06",endDate:"2025-01-20",notes:"MPSA executed successfully.",outputs:"Signed MPSA",targetDays:21},
+  ]},
+];
+
+// Add to state
+S.projects=JSON.parse(localStorage.getItem("unmc_projects")||"null")||SAMPLE_PROJECTS;
+S.selectedProject=null;
+S.showProjectForm=false;
+S.projectForm={name:"",licensee:"",licence:"",commodity:"",location:"",startDate:"",leadOfficer:""};
+
+const saveProjects=()=>{try{localStorage.setItem("unmc_projects",JSON.stringify(S.projects))}catch(e){}};
+const weeksElapsed=startDate=>{if(!startDate)return 0;const ms=new Date()-new Date(startDate);return Math.max(0,Math.round(ms/1000/60/60/24/7*10)/10)};
+const daysElapsed=(a,b)=>{if(!a||!b)return null;const ms=new Date(b)-new Date(a);return Math.round(ms/1000/60/60/24)};
+const addDays=(dateStr,days)=>{if(!dateStr)return null;const d=new Date(dateStr);d.setDate(d.getDate()+days);return d.toISOString().split("T")[0]};
+const fmtDate=d=>{if(!d)return"—";const dt=new Date(d);return dt.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
+// Step target windows (in days from project start)
+// Default step durations in days — from the UNMC roadmap document
+// These are stored per-step on each project and are fully editable
+const STEP_DEFAULT_DAYS=[1, 3, 103, 21, 62, 60, 21];
+
+// stepTargetDates now reads directly from stepData.targetDays (editable per project per step)
+// targetStart is calculated by summing all previous steps' targetDays
+const stepTargetDates=(proj,stepIdx)=>{
+  // Calculate cumulative start day by summing previous steps' targetDays
+  let startDay=0;
+  for(let i=0;i<stepIdx;i++){
+    startDay+=proj.steps[i]?.targetDays||STEP_DEFAULT_DAYS[i]||7;
+  }
+  const dur=proj.steps[stepIdx]?.targetDays||STEP_DEFAULT_DAYS[stepIdx]||7;
+  return{
+    targetStart:addDays(proj.startDate,startDay),
+    targetEnd:addDays(proj.startDate,startDay+dur),
+    targetDurationDays:dur,
+  };
+};
+const stepTimingStatus=(proj,stepData,stepIdx)=>{
+  const{targetStart,targetEnd}=stepTargetDates(proj,stepIdx);
+  if(stepData.status==="Not Started") return{label:"Not Started",color:"var(--muted)",bg:"var(--off-white)"};
+  if(stepData.status==="Completed"&&stepData.endDate){
+    const late=new Date(stepData.endDate)>new Date(targetEnd);
+    return late?{label:"Completed Late",color:"var(--amber)",bg:"var(--amber-bg)"}:{label:"Completed On Time",color:"var(--green)",bg:"var(--green-bg)"};
+  }
+  if(stepData.status==="In Progress"&&stepData.startDate){
+    const overdue=new Date()>new Date(targetEnd);
+    return overdue?{label:"Overdue",color:"var(--red)",bg:"var(--red-bg)"}:{label:"In Progress",color:"var(--amber)",bg:"var(--amber-bg)"};
+  }
+  return{label:"In Progress",color:"var(--amber)",bg:"var(--amber-bg)"};
+};
+const targetCompletionDate=proj=>{
+  const tw=proj.targetWeeks||14;
+  return addDays(proj.startDate,tw*7);
+};
+const projectCurrentStep=proj=>{
+  const lastDone=proj.steps.filter(s=>s.status==="Completed");
+  const inProg=proj.steps.find(s=>s.status==="In Progress");
+  if(inProg)return inProg.step;
+  if(lastDone.length===7)return 7;
+  return lastDone.length+1;
+};
+const projectPct=proj=>Math.round((proj.steps.filter(s=>s.status==="Completed").length/7)*100);
+const stepColor=s=>s==="Completed"?"var(--green)":s==="In Progress"?"var(--amber)":"var(--border2)";
+const stepBg=s=>s==="Completed"?"var(--green-bg)":s==="In Progress"?"var(--amber-bg)":"var(--off-white)";
+
+// ─── SP OVERVIEW PAGE ─────────────────────────────────────────────────────────
+const renderSPOverview=()=>{
+  const projs=S.projects;
+  const completed=projs.filter(p=>p.steps.every(s=>s.status==="Completed"));
+  const inProgress=projs.filter(p=>p.steps.some(s=>s.status==="In Progress")||(!p.steps.every(s=>s.status==="Completed")&&p.steps.some(s=>s.status!=="Not Started")));
+  const onTrack=projs.filter(p=>weeksElapsed(p.startDate)<=(p.targetWeeks||14)||p.steps.every(s=>s.status==="Completed"));
+  const delayed=projs.filter(p=>weeksElapsed(p.startDate)>(p.targetWeeks||14)&&!p.steps.every(s=>s.status==="Completed"));
+  // Stage distribution
+  const stageCounts=Array(7).fill(0);
+  projs.forEach(p=>{const cs=projectCurrentStep(p);if(cs>=1&&cs<=7)stageCounts[cs-1]++;});
+  return `
+  <div class="fade-in" style="display:flex;flex-direction:column;gap:1.25rem">
+    <!-- Header -->
+    <div class="page-header" style="border-left:6px solid #C9A84C">
+      <span style="font-size:36px;color:#8B6914">◈</span>
+      <div style="flex:1">
+        <div style="font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:700;margin-bottom:3px">STATE PARTICIPATION</div>
+        <h2 style="font-size:22px;font-weight:800;color:var(--navy)">Portfolio Overview</h2>
+        <div style="font-size:13px;color:var(--muted)">15% Free Carried Participating Interest — Section 178(1) Mining & Minerals Act 2022</div>
+      </div>
+      <button class="btn btn-primary" onclick="navigate('sp-projects')">View Project Roadmaps →</button>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="grid-4">
+      <div class="card" style="border-left:5px solid var(--navy);text-align:center">
+        <div class="card-label">TOTAL PROJECTS</div>
+        <div class="big-num" style="color:var(--navy)">${projs.length}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">in portfolio</div>
+      </div>
+      <div class="card" style="border-left:5px solid var(--green);text-align:center">
+        <div class="card-label">MPSA EXECUTED</div>
+        <div class="big-num" style="color:var(--green)">${completed.length}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">fully completed</div>
+      </div>
+      <div class="card" style="border-left:5px solid var(--amber);text-align:center">
+        <div class="card-label">IN PROGRESS</div>
+        <div class="big-num" style="color:var(--amber)">${inProgress.length}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">active negotiations</div>
+      </div>
+      <div class="card" style="border-left:5px solid var(--red);text-align:center">
+        <div class="card-label">BEYOND TARGET WEEKS</div>
+        <div class="big-num" style="color:${delayed.length>0?"var(--red)":"var(--green)"}">${delayed.length}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">past their target timeline</div>
+      </div>
+    </div>
+
+    <!-- Pipeline funnel -->
+    <div class="card">
+      <div class="sec-head">PIPELINE — PROJECTS BY ROADMAP STAGE</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:0.5rem">
+        ${ROADMAP_STEPS.map((rs,i)=>{
+          const count=stageCounts[i];
+          const pct=projs.length?Math.round((count/projs.length)*100):0;
+          return `<div style="display:flex;align-items:center;gap:12px">
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0">${rs.step}</div>
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                <span style="font-size:13px;font-weight:600;color:var(--text)">${rs.phase}</span>
+                <span style="font-size:12px;font-weight:700;color:var(--navy)">${count} project${count!==1?"s":""}</span>
+              </div>
+              <div class="prog-bg"><div class="prog-bar" style="width:${pct}%;background:#C9A84C"></div></div>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+
+    <!-- Project summary cards -->
+    <div>
+      <div class="sec-head">ALL PROJECTS — PROGRESS SUMMARY</div>
+      <div style="display:flex;flex-direction:column;gap:0.75rem">
+        ${projs.map(proj=>{
+          const pct=projectPct(proj);
+          const weeks=weeksElapsed(proj.startDate);
+          const isDelayed=weeks>(proj.targetWeeks||14)&&pct<100;
+          const curStep=projectCurrentStep(proj);
+          const curPhase=ROADMAP_STEPS[Math.min(curStep-1,6)];
+          return `<div class="card card-hover" onclick="navigate('sp-projects');setTimeout(()=>selectProject('${proj.id}'),100)" style="border-left:5px solid ${pct===100?"var(--green)":isDelayed?"var(--red)":"var(--amber)"}">
+            <div style="display:flex;align-items:flex-start;gap:1rem;flex-wrap:wrap">
+              <div style="flex:2;min-width:200px">
+                <div style="font-size:15px;font-weight:800;color:var(--navy);margin-bottom:2px">${proj.name}</div>
+                <div style="font-size:12px;color:var(--muted)">${proj.licensee} &nbsp;·&nbsp; ${proj.commodity} &nbsp;·&nbsp; ${proj.location}</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px">Licence: ${proj.licence} &nbsp;·&nbsp; Lead: ${proj.leadOfficer}</div>
+              </div>
+              <div style="flex:1;min-width:180px">
+                <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px">CURRENT STAGE</div>
+                <div style="font-size:13px;font-weight:700;color:var(--navy2)">Step ${curStep}: ${curPhase?.phase}</div>
+              </div>
+              <div style="min-width:120px;text-align:center">
+                <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px">COMPLETION</div>
+                <div style="font-size:26px;font-weight:800;color:${pct===100?"var(--green)":isDelayed?"var(--red)":"var(--amber)"}">${pct}%</div>
+              </div>
+              <div style="min-width:100px;text-align:center">
+                <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px">WEEKS ELAPSED</div>
+                <div style="font-size:22px;font-weight:800;color:${isDelayed?"var(--red)":"var(--navy)"}">${weeks}</div>
+                <div style="font-size:10px;color:var(--muted)">of ${proj.targetWeeks||14} target</div>
+              </div>
+            </div>
+            <div style="margin-top:10px">
+              <div style="display:flex;gap:4px">
+                ${proj.steps.map(s=>`<div style="flex:1;height:8px;border-radius:3px;background:${stepColor(s.status)}" title="Step ${s.step}: ${s.status}"></div>`).join("")}
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:10px;color:var(--muted)">
+                <span>Step 1</span><span>Step 7 — MPSA</span>
+              </div>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+
+    ${completed.length?`
+    <!-- Wins panel -->
+    <div class="card" style="border:2px solid var(--green-border);background:var(--green-bg)">
+      <div class="sec-head" style="color:var(--green)">✓ SUCCESSFULLY COMPLETED — MPSA EXECUTED</div>
+      <div style="display:flex;flex-direction:column;gap:0.5rem">
+        ${completed.map(p=>`
+        <div style="display:flex;align-items:center;gap:1rem;padding:10px 14px;background:white;border-radius:8px;border:1px solid var(--green-border)">
+          <div style="font-size:18px">🏆</div>
+          <div style="flex:1">
+            <div style="font-weight:800;color:var(--navy);font-size:14px">${p.name}</div>
+            <div style="font-size:12px;color:var(--muted)">${p.licensee} &nbsp;·&nbsp; ${p.commodity} &nbsp;·&nbsp; ${p.location}</div>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:var(--green)">MPSA Signed ✓</div>
+          <div style="font-size:11px;color:var(--muted)">${p.steps[6].endDate||""}</div>
+        </div>`).join("")}
+      </div>
+    </div>`:""}
+  </div>`;
+};
+
+// ─── SP PROJECT ROADMAP PAGE ──────────────────────────────────────────────────
+const renderSPProjects=()=>{
+  const projs=S.projects;
+  const sel=S.selectedProject?projs.find(p=>p.id===S.selectedProject):projs[0]||null;
+  const pf=S.projectForm;
+  return `
+  <div class="fade-in" style="display:flex;gap:1.25rem;align-items:flex-start">
+    <!-- Left: project list -->
+    <div style="width:260px;flex-shrink:0">
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:1rem;background:var(--navy);display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:13px;font-weight:700;color:#fff">Projects (${projs.length})</div>
+          <button class="btn-sm" onclick="toggleProjectForm()" style="background:var(--gold-mid);color:var(--navy);border:none;font-weight:700">+ Add</button>
+        </div>
+        ${S.showProjectForm?`
+        <div style="padding:1rem;background:var(--navy-lighter);border-bottom:1px solid var(--border)">
+          <div style="font-size:11px;font-weight:700;color:var(--navy);margin-bottom:0.75rem">NEW PROJECT</div>
+          <div style="display:flex;flex-direction:column;gap:0.5rem">
+            <input placeholder="Project name *" value="${pf.name||""}" oninput="updatePF('name',this.value)" style="font-size:12px;padding:6px 10px"/>
+            <input placeholder="Licensee name *" value="${pf.licensee||""}" oninput="updatePF('licensee',this.value)" style="font-size:12px;padding:6px 10px"/>
+            <input placeholder="Licence number" value="${pf.licence||""}" oninput="updatePF('licence',this.value)" style="font-size:12px;padding:6px 10px"/>
+            <input placeholder="Commodity" value="${pf.commodity||""}" oninput="updatePF('commodity',this.value)" style="font-size:12px;padding:6px 10px"/>
+            <input placeholder="Location / District" value="${pf.location||""}" oninput="updatePF('location',this.value)" style="font-size:12px;padding:6px 10px"/>
+            <input placeholder="Lead Officer" value="${pf.leadOfficer||""}" oninput="updatePF('leadOfficer',this.value)" style="font-size:12px;padding:6px 10px"/>
+            <div style="font-size:10px;color:var(--muted);font-weight:700">START DATE</div>
+            <input type="date" value="${pf.startDate||""}" oninput="updatePF('startDate',this.value)" style="font-size:12px;padding:6px 10px"/>
+            <div style="display:flex;gap:6px;margin-top:4px">
+              <button class="btn btn-primary" onclick="addProject()" style="flex:1;justify-content:center;padding:7px;font-size:12px">Create</button>
+              <button class="btn btn-ghost" onclick="toggleProjectForm()" style="padding:7px 10px;font-size:12px">Cancel</button>
+            </div>
+          </div>
+        </div>`:""}
+        <div style="max-height:600px;overflow-y:auto">
+          ${projs.map(p=>{
+            const pct=projectPct(p);
+            const isSelected=sel?.id===p.id;
+            return `<div onclick="selectProject('${p.id}')" style="padding:12px 1rem;border-bottom:1px solid var(--border);cursor:pointer;background:${isSelected?"var(--navy-light)":"var(--white)"};border-left:4px solid ${pct===100?"var(--green)":pct>0?"var(--amber)":"var(--border)"};transition:background 0.15s"
+              onmouseover="this.style.background='var(--navy-lighter)'" onmouseout="this.style.background='${isSelected?"var(--navy-light)":"var(--white)"}'">
+              <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:3px">${p.name}</div>
+              <div style="font-size:11px;color:var(--muted);margin-bottom:6px">${p.commodity} &nbsp;·&nbsp; ${p.location}</div>
+              <div class="prog-bg"><div class="prog-bar" style="width:${pct}%;background:${pct===100?"var(--green)":"#C9A84C"}"></div></div>
+              <div style="font-size:10px;color:var(--muted);margin-top:3px">${pct}% complete &nbsp;·&nbsp; ${weeksElapsed(p.startDate)} weeks elapsed</div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: roadmap detail -->
+    <div style="flex:1">
+      ${sel?`
+      <div style="display:flex;flex-direction:column;gap:1rem">
+        <!-- Project header -->
+        <div class="card" style="border-left:6px solid #C9A84C">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem">
+            <div>
+              <div style="font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:700;margin-bottom:3px">PROJECT ROADMAP</div>
+              <h2 style="font-size:20px;font-weight:800;color:var(--navy);margin-bottom:4px">${sel.name}</h2>
+              <div style="font-size:13px;color:var(--muted)">${sel.licensee} &nbsp;·&nbsp; ${sel.commodity} &nbsp;·&nbsp; ${sel.location}</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px">Licence: ${sel.licence} &nbsp;·&nbsp; Lead Officer: ${sel.leadOfficer} &nbsp;·&nbsp; Started: ${fmtDate(sel.startDate)}</div>
+            </div>
+            <div style="display:flex;gap:0.75rem;align-items:flex-start;flex-wrap:wrap">
+              <!-- Editable target weeks -->
+              <div style="background:var(--navy-lighter);border:2px solid var(--border2);border-radius:10px;padding:10px 14px;text-align:center;min-width:120px">
+                <div style="font-size:10px;color:var(--muted);font-weight:700;margin-bottom:6px">TARGET WEEKS</div>
+                <div style="display:flex;align-items:center;gap:6px;justify-content:center">
+                  <button onclick="adjustTargetWeeks('${sel.id}',-1)" style="width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;border:none;font-size:16px;font-weight:700;cursor:pointer;line-height:1">−</button>
+                  <span style="font-size:26px;font-weight:800;color:var(--navy);min-width:32px;text-align:center">${sel.targetWeeks||14}</span>
+                  <button onclick="adjustTargetWeeks('${sel.id}',1)" style="width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;border:none;font-size:16px;font-weight:700;cursor:pointer;line-height:1">+</button>
+                </div>
+                <div style="font-size:10px;color:var(--muted);margin-top:4px">weeks (editable)</div>
+              </div>
+              <!-- Target completion (auto) -->
+              <div style="background:var(--navy-lighter);border:1px solid var(--border);border-radius:10px;padding:10px 14px;text-align:center;min-width:130px">
+                <div style="font-size:10px;color:var(--muted);font-weight:700;margin-bottom:6px">TARGET COMPLETION</div>
+                <div style="font-size:13px;font-weight:800;color:var(--navy)">${fmtDate(targetCompletionDate(sel))}</div>
+                <div style="font-size:10px;color:var(--muted);margin-top:4px">auto-calculated</div>
+              </div>
+              <!-- Weeks elapsed -->
+              <div style="background:${weeksElapsed(sel.startDate)>(sel.targetWeeks||14)&&projectPct(sel)<100?"var(--red-bg)":"var(--navy-lighter)"};border:1px solid ${weeksElapsed(sel.startDate)>(sel.targetWeeks||14)&&projectPct(sel)<100?"var(--red-border)":"var(--border)"};border-radius:10px;padding:10px 14px;text-align:center;min-width:110px">
+                <div style="font-size:10px;color:var(--muted);font-weight:700;margin-bottom:4px">WEEKS ELAPSED</div>
+                <div style="font-size:26px;font-weight:800;color:${weeksElapsed(sel.startDate)>(sel.targetWeeks||14)&&projectPct(sel)<100?"var(--red)":"var(--navy)"}">${weeksElapsed(sel.startDate)}</div>
+                <div style="font-size:10px;color:var(--muted);margin-top:2px">of ${sel.targetWeeks||14}</div>
+              </div>
+              <!-- Completion % -->
+              <div style="background:var(--navy-lighter);border:1px solid var(--border);border-radius:10px;padding:10px 14px;text-align:center;min-width:100px">
+                <div style="font-size:10px;color:var(--muted);font-weight:700;margin-bottom:4px">COMPLETION</div>
+                <div style="font-size:26px;font-weight:800;color:${projectPct(sel)===100?"var(--green)":weeksElapsed(sel.startDate)>(sel.targetWeeks||14)?"var(--red)":"var(--amber)"}">${projectPct(sel)}%</div>
+                <div style="font-size:10px;color:${projectPct(sel)===100?"var(--green)":"var(--muted)"};margin-top:2px">${projectPct(sel)===100?"✓ Done":"in progress"}</div>
+              </div>
+              <button class="btn-sm" onclick="deleteProject('${sel.id}')" style="background:var(--red-bg);color:var(--red);border-color:var(--red-border);align-self:flex-start;margin-top:4px">Delete</button>
+            </div>
+          </div>
+          <!-- Progress strip -->
+          <div style="margin-top:1rem;display:flex;gap:3px">
+            ${sel.steps.map(s=>`<div style="flex:1;height:10px;border-radius:4px;background:${stepColor(s.status)}" title="Step ${s.step}: ${s.status}"></div>`).join("")}
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px">
+            <span>Step 1 — Engagement</span><span>Step 7 — MPSA Signed</span>
+          </div>
+        </div>
+
+        <!-- 7-step roadmap table -->
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:1rem 1.25rem;background:var(--navy-lighter);border-bottom:2px solid var(--border)">
+            <div class="sec-head" style="margin:0">7-STEP ROADMAP — UPDATE STATUS FOR EACH STEP</div>
+          </div>
+          <div style="display:flex;flex-direction:column">
+            ${sel.steps.map((stepData,si)=>{
+              const tmpl=ROADMAP_STEPS[si];
+              const isComplete=stepData.status==="Completed";
+              const isActive=stepData.status==="In Progress";
+              const{targetStart,targetEnd,targetDurationDays}=stepTargetDates(sel,si);
+              const timing=stepTimingStatus(sel,stepData,si);
+              const actualDays=stepData.startDate&&stepData.endDate?daysElapsed(stepData.startDate,stepData.endDate):null;
+              return `<div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border);background:${isComplete?"#FAFFFE":isActive?"#FFFDF5":"var(--white)"}">
+                <div style="display:flex;gap:1rem;align-items:flex-start">
+                  <!-- Step number -->
+                  <div style="width:36px;height:36px;border-radius:50%;background:${isComplete?"var(--green)":isActive?"var(--amber)":"var(--border)"};color:${isComplete||isActive?"white":"var(--muted)"};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0">${tmpl.step}</div>
+                  <!-- Step detail -->
+                  <div style="flex:1">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+                      <div>
+                        <div style="font-size:14px;font-weight:800;color:var(--navy)">${tmpl.phase}</div>
+                        <div style="font-size:11px;color:var(--muted);margin-top:2px">Standard: ${tmpl.timeline} &nbsp;·&nbsp; Responsible: ${tmpl.responsible}</div>
+                      </div>
+                      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                        <span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;background:${timing.bg};color:${timing.color}">${timing.label}</span>
+                        <select onchange="updateStepField('${sel.id}',${si},'status',this.value)" style="font-size:12px;padding:5px 8px;width:auto">
+                          <option ${stepData.status==="Not Started"?"selected":""}>Not Started</option>
+                          <option ${stepData.status==="In Progress"?"selected":""}>In Progress</option>
+                          <option ${stepData.status==="Completed"?"selected":""}>Completed</option>
+                        </select>
+                      </div>
+                    </div>
+                    <!-- Target timeline row -->
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:8px;background:var(--navy-lighter);border-radius:6px;padding:8px 12px">
+                      <div>
+                        <div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:2px">TARGET START</div>
+                        <div style="font-size:12px;font-weight:700;color:var(--navy2)">${fmtDate(targetStart)}</div>
+                      </div>
+                      <div>
+                        <div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:2px">TARGET END</div>
+                        <div style="font-size:12px;font-weight:700;color:var(--navy2)">${fmtDate(targetEnd)}</div>
+                      </div>
+                      <div>
+                        <div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px">TARGET DURATION (days)</div>
+                        <div style="display:flex;align-items:center;gap:5px">
+                          <button onclick="adjustStepDays('${sel.id}',${si},-1)" style="width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;border:none;font-size:13px;font-weight:700;cursor:pointer;line-height:1;flex-shrink:0">−</button>
+                          <input type="number" min="1" value="${targetDurationDays}"
+                            onchange="updateStepField('${sel.id}',${si},'targetDays',Math.max(1,parseInt(this.value)||1));renderPageOnly()"
+                            style="width:55px;text-align:center;font-size:13px;font-weight:700;padding:3px 6px;border:2px solid var(--border2)"/>
+                          <button onclick="adjustStepDays('${sel.id}',${si},1)" style="width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;border:none;font-size:13px;font-weight:700;cursor:pointer;line-height:1;flex-shrink:0">+</button>
+                          <span style="font-size:10px;color:var(--muted)">days</span>
+                        </div>
+                      </div>
+                      <div>
+                        <div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:2px">ACTUAL DURATION</div>
+                        <div style="font-size:12px;font-weight:700;color:${actualDays!==null?(actualDays<=targetDurationDays?"var(--green)":"var(--red)"):"var(--muted)"}">
+                          ${actualDays!==null?actualDays+" days":"Not yet complete"}
+                        </div>
+                      </div>
+                    </div>
+                    <div style="background:var(--navy-lighter);border-radius:6px;padding:8px 12px;margin-bottom:8px;font-size:12px;color:var(--text3)">
+                      <strong style="color:var(--navy)">Standard activities:</strong> ${tmpl.activities}
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+                      <div>
+                        <div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:3px">OUTPUTS DELIVERED</div>
+                        <input value="${stepData.outputs||""}" placeholder="${tmpl.outputs}" oninput="updateStepField('${sel.id}',${si},'outputs',this.value)" style="font-size:12px;padding:6px 10px"/>
+                      </div>
+                      <div>
+                        <div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:3px">NOTES / COMMENTS</div>
+                        <input value="${stepData.notes||""}" placeholder="Add notes..." oninput="updateStepField('${sel.id}',${si},'notes',this.value)" style="font-size:12px;padding:6px 10px"/>
+                      </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                      <div>
+                        <div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:3px">ACTUAL START DATE</div>
+                        <input type="date" value="${stepData.startDate||""}" oninput="updateStepField('${sel.id}',${si},'startDate',this.value)" style="font-size:12px;padding:6px 10px"/>
+                      </div>
+                      <div>
+                        <div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:3px">ACTUAL COMPLETION DATE</div>
+                        <input type="date" value="${stepData.endDate||""}" oninput="updateStepField('${sel.id}',${si},'endDate',this.value)" style="font-size:12px;padding:6px 10px"/>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>
+      </div>`:`
+      <div class="card" style="text-align:center;padding:3rem">
+        <div style="font-size:40px;margin-bottom:1rem">◈</div>
+        <div style="font-size:16px;font-weight:700;color:var(--navy);margin-bottom:8px">No projects yet</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:1.25rem">Click the + Add button to create your first project</div>
+        <button class="btn btn-primary" onclick="toggleProjectForm()">+ Add First Project</button>
+      </div>`}
+    </div>
+  </div>`;
+};
+
+// ─── MARKET INTELLIGENCE PAGE ─────────────────────────────────────────────────
+// ─── LIVE PRICE ENGINE — via Netlify proxy ───────────────────────────────────
+// All external API calls go through /api/prices (netlify/functions/prices.js)
+// so the browser never touches MetalPriceAPI or World Bank directly.
+// No API keys are ever exposed to the client.
+
+const fetchAllLivePrices=async()=>{
+  S.livePricesLoading=true;S.livePricesError=null;renderPageOnly();
+  try{
+    const resp=await fetch("/api/prices");
+    if(!resp.ok)throw new Error(`Proxy error: ${resp.status}`);
+    const data=await resp.json();
+    if(!data.success)throw new Error("Price proxy returned failure");
+    S.livePrices=data.prices||{};
+    S.livePricesLastFetch=new Date();
+    S.livePricesLoading=false;
+    S.livePricesHasKey=data.hasApiKey;
+    injectLivePricesIntoMiData();
+    renderPageOnly();
+  }catch(e){
+    S.livePricesLoading=false;
+    S.livePricesError="Could not fetch live prices: "+e.message;
+    renderPageOnly();
+  }
+};
+
+const injectLivePricesIntoMiData=()=>{
+  for(const [mineral,lp] of Object.entries(S.livePrices)){
+    if(S.miData[mineral]){
+      S.miData[mineral]._livePrice=lp.price;
+      S.miData[mineral]._livePriceUnit=lp.unit;
+      S.miData[mineral]._liveSource=lp.source;
+    }
+  }
+};
+
+const fmtLivePrice=(mineral)=>{
+  const lp=S.livePrices[mineral];
+  if(!lp)return null;
+  const p=lp.price;
+  const formatted=p>=1000?`$${p.toLocaleString("en-US",{maximumFractionDigits:0})}`:`$${p.toFixed(2)}`;
+  return{str:formatted+lp.unit,source:lp.source,raw:p,unit:lp.unit};
+};
+
+window.saveMpaKey=(key)=>{
+  S.metalPriceApiKey=key.trim();
+  S.showApiKeyPrompt=false;
+  try{localStorage.setItem("unmc_mpa_key",S.metalPriceApiKey)}catch(e){}
+  fetchAllLivePrices();
+};
+window.toggleApiKeyPrompt=()=>{S.showApiKeyPrompt=!S.showApiKeyPrompt;renderPageOnly();};
+window.fetchAllLivePrices=fetchAllLivePrices;
+
+try{const k=localStorage.getItem("unmc_mpa_key");if(k)S.metalPriceApiKey=k;}catch(e){}
+
+// ─── MARKET INTELLIGENCE — CLIENT (proxy-powered v10) ───────────────────────
+// System prompt and API keys live server-side in netlify/functions/claude.js
+
+// ─── PRICE CHART SVG RENDERER ────────────────────────────────────────────────
+const renderPriceChart=(history,barColor,w=700,h=200)=>{
+  if(!history||history.length<2)return"";
+  const pad={t:20,r:20,b:36,l:60};
+  const cw=w-pad.l-pad.r, ch=h-pad.t-pad.b;
+  const prices=history.map(p=>p.price);
+  const mn=Math.min(...prices), mx=Math.max(...prices);
+  const rng=mx-mn||1;
+  const xi=i=>(i/(history.length-1))*cw+pad.l;
+  const yi=v=>ch-(((v-mn)/rng)*ch)+pad.t;
+  // area fill path
+  let areaPath=`M${xi(0)},${yi(history[0].price)}`;
+  history.forEach((p,i)=>{if(i>0)areaPath+=` L${xi(i)},${yi(p.price)}`});
+  areaPath+=` L${xi(history.length-1)},${h-pad.b} L${xi(0)},${h-pad.b} Z`;
+  // line path
+  let linePath=`M${xi(0)},${yi(history[0].price)}`;
+  history.forEach((p,i)=>{if(i>0)linePath+=` L${xi(i)},${yi(p.price)}`});
+  // grid lines
+  let grid="", yLabels="";
+  const steps=4;
+  for(let i=0;i<=steps;i++){
+    const v=mn+(rng/steps)*i;
+    const y=yi(v);
+    grid+=`<line x1="${pad.l}" y1="${y}" x2="${cw+pad.l}" y2="${y}" stroke="#E8EFF7" stroke-width="1"/>`;
+    const lbl=v>=1000?`$${(v/1000).toFixed(1)}k`:`$${Math.round(v)}`;
+    yLabels+=`<text x="${pad.l-6}" y="${y}" text-anchor="end" dominant-baseline="middle" fill="#6B7A90" font-size="11" font-family="Segoe UI,Arial">${lbl}</text>`;
+  }
+  // x labels — show every 2nd
+  let xLabels="";
+  history.forEach((p,i)=>{
+    if(i%2===0||i===history.length-1){
+      xLabels+=`<text x="${xi(i)}" y="${h-pad.b+16}" text-anchor="middle" fill="#6B7A90" font-size="10" font-family="Segoe UI,Arial">${p.month}</text>`;
+    }
+  });
+  // last point dot + label
+  const lx=xi(history.length-1), ly=yi(prices[prices.length-1]);
+  const firstPrice=prices[0], lastPrice=prices[prices.length-1];
+  const overallDir=lastPrice>=firstPrice?"up":"down";
+  const overallColor=overallDir==="up"?"#1A7A4A":"#B91C1C";
+  return `<svg width="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" style="display:block">
+    <defs>
+      <linearGradient id="areafill_${barColor.replace('#','')}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${barColor}" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="${barColor}" stop-opacity="0.02"/>
+      </linearGradient>
+    </defs>
+    ${grid}
+    <path d="${areaPath}" fill="url(#areafill_${barColor.replace('#','')})" />
+    <path d="${linePath}" fill="none" stroke="${barColor}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${xLabels}${yLabels}
+    <circle cx="${lx}" cy="${ly}" r="5" fill="${barColor}" stroke="white" stroke-width="2"/>
+  </svg>`;
+};
+
+// ─── FETCH MINERAL INTELLIGENCE — via Netlify proxy ─────────────────────────
+const fetchMineralIntel=async(mineral)=>{
+  S.miLoading=true;S.miError=null;renderPageOnly();
+  try{
+    const resp=await fetch("/api/claude",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({mineral})
+    });
+    const data=await resp.json();
+    if(!resp.ok||!data.success)throw new Error(data.error||"Intelligence fetch failed");
+    const clean=(data.intelligence||"").replace(/```json|```/g,"").trim();
+    const parsed=JSON.parse(clean);
+    // Overlay live price if we have one
+    const lp=S.livePrices[mineral];
+    if(lp){parsed._livePrice=lp.price;parsed._livePriceUnit=lp.unit;parsed._liveSource=lp.source;}
+    S.miData[mineral]=parsed;
+    S.miLoading=false;
+    renderPageOnly();
+  }catch(e){
+    S.miLoading=false;
+    S.miError="Unable to fetch intelligence: "+e.message;
+    renderPageOnly();
+  }
+};
+
+// ─── RENDER MARKET INTELLIGENCE PAGE ────────────────────────────────────────
+const renderMarketIntel=()=>{
+  const sel=S.miMineral;
+  const m=MINERALS.find(x=>x.id===sel)||MINERALS[0];
+  const d=S.miData[sel]||null;
+
+  const trendColor=d?(d.trendDir==="up"?"var(--green)":d.trendDir==="down"?"var(--red)":"var(--amber)"):"var(--muted)";
+  const sigColor=(v)=>v==="Strong"||v==="Tight"?"var(--green)":v==="Surplus"||v==="Weak"?"var(--red)":"var(--amber)";
+  const outlookColor=(v)=>v==="Bullish"?"var(--green)":v==="Bearish"?"var(--red)":"var(--amber)";
+
+  const bulletList=(items,dotColor)=>items&&items.length
+    ?`<div style="display:flex;flex-direction:column;gap:0">${items.map(t=>`<div style="display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid var(--border)"><span style="width:7px;height:7px;border-radius:50%;background:${dotColor};margin-top:5px;flex-shrink:0;display:block"></span><span style="font-size:13px;color:var(--text2);line-height:1.5">${t}</span></div>`).join("")}</div>`
+    :"<div style='font-size:13px;color:var(--muted);padding:8px 0'>No data available.</div>";
+
+  const scoreBar=(score,color)=>`<div style="display:flex;align-items:center;gap:10px">
+    <div style="flex:1;background:var(--border);border-radius:4px;height:8px;overflow:hidden">
+      <div style="width:${score}%;height:100%;border-radius:4px;background:${color}"></div>
+    </div>
+    <span style="font-size:14px;font-weight:800;color:${color};min-width:36px">${score}</span>
+  </div>`;
+
+  return `
+  <div class="fade-in" style="display:flex;flex-direction:column;gap:1.25rem">
+
+    <!-- ── PAGE HEADER ── -->
+    <div class="page-header" style="border-left:6px solid ${m.bar}">
+      <span style="font-size:34px;color:${m.color}">${m.icon}</span>
+      <div style="flex:1">
+        <div style="font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:700;margin-bottom:3px">MARKET INTELLIGENCE · COMMODITY INTELLIGENCE HUB</div>
+        <h2 style="font-size:22px;font-weight:800;color:var(--navy);margin-bottom:4px">Commodity Intelligence Hub</h2>
+        <div style="font-size:13px;color:var(--muted)">AI-powered executive briefings per mineral — 12-month price chart, demand drivers, export restrictions, geopolitics &amp; Uganda opportunity score.</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px">18 minerals tracked</div>
+        <div style="display:flex;gap:6px;justify-content:flex-end">
+          ${d?`<button class="btn-sm" onclick="window.printMineral()" style="background:var(--navy);color:#fff;border-color:var(--navy)">⎙ Print Report</button>`:""}
+          <button class="btn-sm" onclick="window.selectMineral('${sel}')">↻ Refresh</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LIVE PRICE FEED PANEL ── -->
+    <div class="card" style="padding:1rem 1.25rem;border-left:5px solid var(--green)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <div>
+          <div style="font-size:11px;letter-spacing:1.5px;color:var(--green);font-weight:700;margin-bottom:3px">LIVE PRICE FEED</div>
+          <div style="font-size:13px;color:var(--text2)">
+            ${S.livePricesLoading?`<span style="color:var(--muted)">⟳ Fetching live prices…</span>`
+            :S.livePricesLastFetch?`<span style="color:var(--green);font-weight:700">● Live</span> &nbsp;·&nbsp; <span style="color:var(--muted)">World Bank Pink Sheet + MetalPriceAPI &nbsp;·&nbsp; Last fetched: ${S.livePricesLastFetch.toLocaleTimeString()}</span>`
+            :`<span style="color:var(--muted)">Not yet fetched</span>`}
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button class="btn-sm" onclick="fetchAllLivePrices()" style="background:var(--green);color:#fff;border-color:var(--green)">${S.livePricesLoading?"Fetching…":"↻ Fetch Live Prices"}</button>
+          <button class="btn-sm" onclick="window.toggleApiKeyPrompt()">${S.metalPriceApiKey?"✓ MetalPriceAPI key saved":"+ Add MetalPriceAPI key (Gold)"}</button>
+        </div>
+      </div>
+
+      ${S.showApiKeyPrompt?`
+      <div style="background:var(--navy-lighter);border:1px solid var(--border2);border-radius:8px;padding:12px 14px;margin-bottom:12px">
+        <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px">MetalPriceAPI Free Key — Gold live price</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Sign up free (no credit card) at <strong>metalpriceapi.com</strong> → copy your API key → paste below. 100 free calls/month. Adds live Gold price to the dashboard.</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="mpa-key-input" type="text" placeholder="Paste your MetalPriceAPI key here…" value="${S.metalPriceApiKey||""}" style="flex:1;font-size:13px;padding:8px 12px"/>
+          <button class="btn btn-primary" onclick="window.saveMpaKey(document.getElementById('mpa-key-input').value)" style="padding:8px 16px;font-size:13px">Save &amp; Connect</button>
+          <button class="btn-sm" onclick="window.toggleApiKeyPrompt()">Cancel</button>
+        </div>
+      </div>`:""}
+
+      <!-- Live price tiles — only minerals with real data -->
+      ${Object.keys(S.livePrices).length>0?`
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        ${Object.entries(S.livePrices).map(([mineral,lp])=>{
+          const mn=MINERALS.find(x=>x.id===mineral);
+          const p=lp.price;
+          const fmt=p>=1000?`$${p.toLocaleString("en-US",{maximumFractionDigits:0})}`:`$${p.toFixed(2)}`;
+          return`<div onclick="window.selectMineral('${mineral}')" style="background:var(--white);border:1.5px solid ${mn?mn.bar:"var(--border2)"};border-radius:8px;padding:10px 14px;cursor:pointer;min-width:130px;transition:box-shadow 0.15s" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow='none'">
+            <div style="font-size:10px;font-weight:700;color:${mn?mn.color:"var(--muted)"};letter-spacing:0.5px;margin-bottom:4px">${mineral.toUpperCase()}</div>
+            <div style="font-size:20px;font-weight:800;color:var(--navy);line-height:1">${fmt}</div>
+            <div style="font-size:10px;color:var(--muted);margin-top:3px">${lp.unit} &nbsp;·&nbsp; ${lp.source.includes("MetalPriceAPI")?"live":"monthly"}</div>
+          </div>`;
+        }).join("")}
+        ${Object.keys(WB_SERIES).filter(m=>!S.livePrices[m]).length>0?`
+        <div style="background:var(--navy-lighter);border:1.5px dashed var(--border2);border-radius:8px;padding:10px 14px;min-width:130px;display:flex;align-items:center;justify-content:center">
+          <div style="text-align:center;font-size:11px;color:var(--muted)">Click "Fetch Live Prices"<br>to load remaining minerals</div>
+        </div>`:""}
+      </div>`:`
+      <div style="font-size:13px;color:var(--muted);padding:8px 0">
+        Click <strong>"Fetch Live Prices"</strong> to load real data from World Bank Pink Sheet (Copper, Iron Ore, Nickel, Tin, Manganese, Phosphates) — free, no key needed. Add your MetalPriceAPI key to also get live Gold prices.
+        <br><br>
+        <strong>Minerals without live data</strong> (Cobalt, Lithium, REE, Tungsten, Tantalite, Limestone, Marble, Graphite, Vermiculite, Titanium, Uranium) will show <em>blank price fields</em> — the AI intelligence brief will still load fully.
+      </div>`}
+
+      ${S.livePricesError?`<div style="margin-top:8px;font-size:12px;color:var(--red)">${S.livePricesError}</div>`:""}
+    </div>
+
+    <!-- ── MINERAL SELECTOR ── -->
+    <div class="card" style="padding:1rem 1.25rem">
+      <div style="font-size:11px;letter-spacing:1px;color:var(--muted);font-weight:700;margin-bottom:10px">SELECT MINERAL — CLICK TO LOAD EXECUTIVE INTELLIGENCE BRIEF</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px">
+        ${MINERALS.map(mn=>`
+        <button onclick="window.selectMineral('${mn.id}')" style="display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;border:2px solid ${sel===mn.id?mn.bar:"var(--border2)"};background:${sel===mn.id?mn.bar+"28":"var(--white)"};color:${sel===mn.id?mn.color:"var(--text3)"};transition:all 0.15s;position:relative">
+          ${mn.icon} ${mn.id}
+          ${S.miData[mn.id]?`<span style="width:6px;height:6px;border-radius:50%;background:var(--green);position:absolute;top:3px;right:3px"></span>`:""}
+        </button>`).join("")}
+      </div>
+      <div style="margin-top:10px;font-size:11px;color:var(--muted)">Green dot = intelligence already loaded · Click any mineral to fetch or refresh its brief</div>
+    </div>
+
+    <!-- ── STATES: LOADING / ERROR / EMPTY / LOADED ── -->
+    ${S.miLoading?`
+    <div class="card" style="padding:3.5rem;text-align:center">
+      <div style="font-size:32px;margin-bottom:1rem;color:${m.bar};animation:pulse 1.5s ease-in-out infinite">${m.icon}</div>
+      <div style="font-size:17px;font-weight:800;color:var(--navy);margin-bottom:8px">Compiling Executive Brief for ${sel}…</div>
+      <div style="font-size:13px;color:var(--muted);max-width:420px;margin:0 auto">Analysing 12-month price history, global demand signals, trade flow restrictions, processing developments and geopolitical intelligence.</div>
+    </div>`
+
+    :S.miError?`
+    <div class="card" style="padding:2.5rem;text-align:center;border:2px solid var(--red-border)">
+      <div style="font-size:32px;margin-bottom:12px">⚠</div>
+      <div style="font-size:14px;color:var(--red);font-weight:700;margin-bottom:12px">${S.miError}</div>
+      <button class="btn btn-primary" onclick="window.selectMineral('${sel}')">Retry</button>
+    </div>`
+
+    :!d?`
+    <div class="card" style="padding:3.5rem;text-align:center;border:2px dashed var(--border2)">
+      <div style="font-size:44px;margin-bottom:1rem;color:${m.bar}">${m.icon}</div>
+      <div style="font-size:20px;font-weight:800;color:var(--navy);margin-bottom:8px">${sel}</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:1.75rem;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.7">Load the AI executive brief for <strong>${sel}</strong>. Includes a 12-month price trend chart, demand analysis, export restrictions, processing developments, geopolitical context and Uganda's strategic opportunity score.</div>
+      <button class="btn btn-primary" onclick="window.selectMineral('${sel}')" style="font-size:15px;padding:13px 32px">
+        ${m.icon} Load ${sel} Executive Brief
+      </button>
+    </div>`
+
+    :`
+    <!-- ══════════════════════════════════════════════════════ -->
+    <!-- EXECUTIVE ONE-PAGE BRIEF                              -->
+    <!-- ══════════════════════════════════════════════════════ -->
+    <div id="mi-print-area" style="display:flex;flex-direction:column;gap:1rem">
+
+      <!-- ── COVER ROW: price + key signals ── -->
+      ${(()=>{
+        const lp=fmtLivePrice(sel);
+        const displayPrice=lp?lp.str:(d.spotPrice||"—");
+        const isLive=!!lp;
+        return`<div style="background:var(--navy);border-radius:12px;padding:1.5rem;display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:1rem;align-items:center">
+          <div>
+            <div style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,0.5);font-weight:700;margin-bottom:6px">${sel.toUpperCase()} · ${isLive?"LIVE PRICE":"SPOT PRICE — AI ESTIMATE"} · ${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}).toUpperCase()}</div>
+            <div style="font-size:42px;font-weight:800;color:#FFFFFF;line-height:1">${displayPrice}</div>
+            ${isLive?`<div style="margin-top:6px;display:inline-flex;align-items:center;gap:5px;background:rgba(46,204,138,0.15);border:1px solid rgba(46,204,138,0.3);border-radius:5px;padding:3px 8px"><span style="width:6px;height:6px;border-radius:50%;background:#2ECC8A;display:inline-block"></span><span style="font-size:11px;color:#2ECC8A;font-weight:700">${lp.source}</span></div>`:
+            `<div style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:4px">${d.priceUnit||""} &nbsp;·&nbsp; AI estimate — fetch live prices above</div>`}
+            <div style="margin-top:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+              <span style="font-size:15px;font-weight:800;color:${d.trendDir==="up"?"#2ECC8A":"#F5A8A8"}">${d.trendDir==="up"?"▲":d.trendDir==="down"?"▼":"▶"} ${d.trend30d||""} (30d)</span>
+              <span style="font-size:12px;color:rgba(255,255,255,0.45)">12m: ${d.range12mLabel||"—"}</span>
+            </div>
+          </div>
+          <div style="text-align:center;padding:1rem;background:rgba(255,255,255,0.07);border-radius:8px">
+            <div style="font-size:10px;color:rgba(255,255,255,0.45);font-weight:700;margin-bottom:8px;letter-spacing:1px">DEMAND</div>
+            <div style="font-size:18px;font-weight:800;color:${sigColor(d.demandSignal).replace("var(--green)","#2ECC8A").replace("var(--amber)","#F5A623").replace("var(--red)","#F5A8A8")}">${d.demandSignal||"—"}</div>
+          </div>
+          <div style="text-align:center;padding:1rem;background:rgba(255,255,255,0.07);border-radius:8px">
+            <div style="font-size:10px;color:rgba(255,255,255,0.45);font-weight:700;margin-bottom:8px;letter-spacing:1px">SUPPLY</div>
+            <div style="font-size:18px;font-weight:800;color:${sigColor(d.supplyOutlook).replace("var(--green)","#2ECC8A").replace("var(--amber)","#F5A623").replace("var(--red)","#F5A8A8")}">${d.supplyOutlook||"—"}</div>
+          </div>
+          <div style="text-align:center;padding:1rem;background:rgba(255,255,255,0.07);border-radius:8px">
+            <div style="font-size:10px;color:rgba(255,255,255,0.45);font-weight:700;margin-bottom:8px;letter-spacing:1px">3M OUTLOOK</div>
+            <div style="font-size:18px;font-weight:800;color:${outlookColor(d.outlook3m).replace("var(--green)","#2ECC8A").replace("var(--amber)","#F5A623").replace("var(--red)","#F5A8A8")}">${d.outlook3m||"—"}</div>
+          </div>
+          <div style="text-align:center;padding:1rem;background:${d.hasAlert?"rgba(245,168,168,0.15)":"rgba(46,204,138,0.1)"};border-radius:8px;border:1px solid ${d.hasAlert?"rgba(245,168,168,0.3)":"rgba(46,204,138,0.2)"}">
+            <div style="font-size:10px;color:rgba(255,255,255,0.45);font-weight:700;margin-bottom:8px;letter-spacing:1px">RESTRICTIONS</div>
+            <div style="font-size:22px;margin-bottom:4px">${d.hasAlert?"⚠":"✓"}</div>
+            <div style="font-size:12px;font-weight:700;color:${d.hasAlert?"#F5A8A8":"#2ECC8A"}">${d.hasAlert?"Active":"Clear"}</div>
+          </div>
+        </div>`;
+      })()}
+
+      <!-- ── ALERT BANNER ── -->
+      ${d.hasAlert&&d.alertText?`
+      <div style="background:var(--red-bg);border:2px solid var(--red-border);border-radius:10px;padding:12px 18px;display:flex;gap:12px;align-items:flex-start">
+        <div style="font-size:22px;flex-shrink:0;margin-top:2px">⚠</div>
+        <div><div style="font-size:12px;font-weight:800;color:var(--red);letter-spacing:1px;margin-bottom:4px">ACTIVE EXPORT / TRADE RESTRICTION ALERT — ${sel.toUpperCase()}</div>
+        <div style="font-size:13px;color:var(--red);line-height:1.6">${d.alertText}</div></div>
+      </div>`:""}
+
+      <!-- ── EXECUTIVE SUMMARY ── -->
+      <div class="card" style="border-left:6px solid ${m.bar}">
+        <div style="font-size:11px;letter-spacing:1.5px;color:var(--muted);font-weight:700;margin-bottom:10px">EXECUTIVE SUMMARY</div>
+        <div style="font-size:14px;color:var(--navy);line-height:1.75;font-weight:500">${d.executiveSummary||"—"}</div>
+        ${d.outlookNote?`<div style="margin-top:10px;padding:10px 14px;background:var(--navy-lighter);border-radius:7px;font-size:13px;color:var(--text2);border-left:4px solid ${m.bar}"><strong>3-Month Outlook:</strong> ${d.outlookNote}</div>`:""}
+      </div>
+
+      <!-- ── 12-MONTH PRICE TREND CHART ── -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem">
+          <div>
+            <div style="font-size:11px;letter-spacing:1.5px;color:var(--muted);font-weight:700;margin-bottom:4px">12-MONTH PRICE TREND — ${sel.toUpperCase()}</div>
+            <div style="font-size:13px;color:var(--text2)">Jun 2024 – May 2025 &nbsp;·&nbsp; 12-month range: <strong>${d.range12mLabel||"—"}</strong></div>
+          </div>
+          <div style="text-align:right">
+            ${(()=>{const lp=fmtLivePrice(sel);return lp?
+              `<div style="font-size:22px;font-weight:800;color:var(--navy)">${lp.str}</div><div style="font-size:11px;color:var(--green);font-weight:700">● Live · ${lp.source}</div>`:
+              `<div style="font-size:22px;font-weight:800;color:var(--navy)">${d.spotPrice||"—"}</div><div style="font-size:11px;color:var(--muted)">AI estimate</div>`})()}
+            <div style="font-size:13px;font-weight:800;color:${trendColor}">${d.trendDir==="up"?"▲":d.trendDir==="down"?"▼":"▶"} ${d.trend30d||""} past 30 days</div>
+          </div>
+        </div>
+        ${renderPriceChart(d.priceHistory,m.bar)}
+        <div style="margin-top:12px;display:flex;gap:16px;font-size:12px;color:var(--muted);flex-wrap:wrap">
+          <span>● Current: <strong style="color:var(--navy)">${(()=>{const lp=fmtLivePrice(sel);return lp?lp.str:(d.spotPrice||"—");})()}</strong>${(()=>{const lp=fmtLivePrice(sel);return lp?` <span style="color:var(--green);font-weight:700">(live)</span>`:" <span>(AI estimate)</span>";})()}</span>
+          <span>● 12m Low: <strong style="color:var(--red)">$${(d.range12mLow||0).toLocaleString()}</strong></span>
+          <span>● 12m High: <strong style="color:var(--green)">$${(d.range12mHigh||0).toLocaleString()}</strong></span>
+          <span>● Unit: <strong style="color:var(--navy)">${d.priceUnit||"—"}</strong></span>
+        </div>
+      </div>
+
+      <!-- ── 4 INTELLIGENCE QUADRANTS ── -->
+      <div class="grid-2">
+        <div class="card">
+          <div style="font-size:11px;letter-spacing:1px;color:#8B5E00;font-weight:700;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--amber-border)">◎ DEMAND TRENDS &amp; DRIVERS</div>
+          ${bulletList(d.demandTrends,"#C9A84C")}
+        </div>
+        <div class="card">
+          <div style="font-size:11px;letter-spacing:1px;color:var(--red);font-weight:700;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--red-border)">◆ GEOPOLITICAL DEVELOPMENTS</div>
+          ${bulletList(d.geopolitical,"#B91C1C")}
+        </div>
+        <div class="card">
+          <div style="font-size:11px;letter-spacing:1px;color:#1A4A7A;font-weight:700;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--border2)">◇ GLOBAL EXPORT RESTRICTIONS</div>
+          ${bulletList(d.exportRestrictions,"#1A4A7A")}
+        </div>
+        <div class="card">
+          <div style="font-size:11px;letter-spacing:1px;color:var(--green);font-weight:700;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--green-border)">◉ PROCESSING &amp; TECHNOLOGIES</div>
+          ${bulletList(d.processingTech,"#1A7A4A")}
+        </div>
+      </div>
+
+      <!-- ── UGANDA OPPORTUNITY SECTION ── -->
+      <div class="card" style="border:2px solid ${m.bar}">
+        <div style="display:grid;grid-template-columns:1fr auto;gap:1.5rem;align-items:flex-start">
+          <div>
+            <div style="font-size:11px;letter-spacing:1.5px;color:${m.color};font-weight:700;margin-bottom:10px">◈ UGANDA STRATEGIC OPPORTUNITY — ${sel.toUpperCase()}</div>
+            <div style="font-size:14px;color:var(--navy);line-height:1.75;margin-bottom:12px">${d.ugandaRelevance||"—"}</div>
+            <div style="font-size:12px;color:var(--muted);font-style:italic">${d.ugandaScoreRationale||""}</div>
+          </div>
+          <div style="text-align:center;padding:1.25rem 1.5rem;background:var(--navy-lighter);border-radius:10px;border:2px solid ${m.bar};min-width:140px;flex-shrink:0">
+            <div style="font-size:10px;letter-spacing:1px;color:var(--muted);font-weight:700;margin-bottom:8px">UGANDA OPPORTUNITY</div>
+            <div style="font-size:44px;font-weight:800;color:${(d.ugandaScore||0)>=70?m.color:"var(--amber)"};line-height:1">${d.ugandaScore||"—"}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">/ 100</div>
+            <div style="margin-top:10px">${scoreBar(d.ugandaScore||0,m.bar)}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── FOOTER ── -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--navy-lighter);border-radius:8px;border:1px solid var(--border)">
+        <div style="font-size:11px;color:var(--muted)">
+          UNMC Market Intelligence · AI-generated executive brief · ${sel} · Generated: ${d.lastUpdated||new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-sm" onclick="window.printMineral()" style="background:var(--navy);color:#fff;border-color:var(--navy)">⎙ Print / Save PDF</button>
+          <button class="btn-sm" onclick="window.selectMineral('${sel}')">↻ Regenerate</button>
+        </div>
+      </div>
+
+    </div>`}
+  </div>`;
+};
+
+window.selectMineral=async(id)=>{
+  S.miMineral=id;
+  S.miError=null;
+  await fetchMineralIntel(id);
+};
+window.fetchAllLivePrices=fetchAllLivePrices;
+
+window.printMineral=()=>{
+  const area=document.getElementById("mi-print-area");
+  if(!area)return;
+  const win=window.open("","_blank","width=900,height=700");
+  win.document.write(`<!DOCTYPE html><html><head><title>UNMC Market Intelligence — ${S.miMineral}</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',Arial,sans-serif;font-size:13px;color:#0D1B2A;background:#fff;padding:24px}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+    .card{background:#fff;border:1px solid #D1DAEA;border-radius:8px;padding:14px;margin-bottom:14px}
+    @media print{body{padding:12px}button{display:none}}
+  </style></head><body>
+  <div style="background:#0A2342;color:#fff;padding:14px 20px;border-radius:8px;margin-bottom:16px">
+    <div style="font-size:10px;letter-spacing:3px;color:rgba(255,255,255,0.5);margin-bottom:4px">UGANDA NATIONAL MINING COMPANY — COMMERCIAL &amp; INVESTMENT DEPARTMENT</div>
+    <div style="font-size:18px;font-weight:800">Market Intelligence Brief — ${S.miMineral}</div>
+    <div style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:3px">Generated: ${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</div>
+  </div>
+  ${area.innerHTML}
+  <script>window.onload=()=>window.print()<\/script>
+  </body></html>`);
+  win.document.close();
+};
+const renderSidebar=()=>`
+  <div class="sidebar${S.collapsed?" collapsed":""}" id="sidebar">
+    <div class="sidebar-logo">
+      ${!S.collapsed?`<div class="sidebar-org">UNMC</div>
+      <div class="sidebar-title">Commercial &amp;<br>Investment</div>
+      <div class="sidebar-sub">Performance Dashboard</div>`:""}
+    </div>
+    <nav>
+      ${NAV.map(n=>`<button class="nav-item${S.page===n.id?" active":""}${n.sub?" sub":""}" onclick="navigate('${n.id}')">
+        <span class="nav-icon">${n.icon}</span>
+        <span class="nav-label">${n.label}</span>
+      </button>`).join("")}
+    </nav>
+    <div class="sidebar-footer">
+      <button onclick="toggleSidebar()">${S.collapsed?"→":"← Collapse"}</button>
+    </div>
+  </div>`;
+
+// ─── TOPBAR ───────────────────────────────────────────────────────────────────
+const renderTopBar=()=>{
+  const d=new Date();
+  const now=d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+  const reportingMonth=d.toLocaleDateString("en-GB",{month:"long",year:"numeric"}).toUpperCase();
+  const label=NAV.find(n=>n.id===S.page)?.label||"Dashboard";
+  return`<div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <span class="topbar-title">${label}</span>
+      <span class="period-badge">REPORTING: ${reportingMonth}</span>
+    </div>
+    <div class="topbar-right">
+      <span style="font-size:12px;color:var(--muted);font-weight:600">${now}</span>
+      <button class="topbar-btn" onclick="exportCSV()">↓ Export CSV</button>
+      <button class="topbar-btn" onclick="exportWord()">⬇ Export Report</button>
+      ${S.user?`<span style="font-size:12px;color:var(--navy2);font-weight:600">${S.user.email}</span>`:""}
+      <div class="avatar" title="Click to sign out" onclick="doLogout()" style="cursor:pointer;title:'Sign out'">
+        ${S.user?S.user.email.slice(0,2).toUpperCase():"MD"}
+      </div>
+    </div>
+  </div>
+  ${!S.dbReady?`<div class="banner">
+    <span><strong>Database not set up.</strong> Sign out and run the SQL setup script in your Supabase dashboard, then sign back in.</span>
+  </div>`:""}
+  `;
+};
+
+// ─── ROUTER ───────────────────────────────────────────────────────────────────
+const renderPage=()=>{
+  switch(S.page){
+    case"overview":return renderOverview();
+    case"data-entry":return renderDataEntry();
+    case"history":return renderHistory();
+    case"sp-overview":return renderSPOverview();
+    case"sp-projects":return renderSPProjects();
+    case"market-intel":return renderMarketIntel();
+    default:if(["p1","p2","p3","p4","p5"].includes(S.page))return renderPillar(S.page);
+    return renderOverview();
+  }
+};
+const renderPageOnly=()=>{const el=document.getElementById("page");if(el)el.innerHTML=renderPage()};
+
+// ─── ACTIONS ──────────────────────────────────────────────────────────────────
+// ─── LOGIN SCREEN ─────────────────────────────────────────────────────────────
+const renderLogin=()=>`
+  <div style="min-height:100vh;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:2rem">
+    <div style="max-width:420px;width:100%">
+      <div style="text-align:center;margin-bottom:2rem">
+        <div style="font-size:10px;letter-spacing:4px;color:var(--navy2);font-weight:700;margin-bottom:8px">UGANDA NATIONAL MINING COMPANY</div>
+        <h1 style="font-size:28px;font-weight:800;color:var(--navy);margin-bottom:6px">Commercial & Investment</h1>
+        <div style="font-size:14px;color:var(--muted)">Performance Dashboard — Authorised Access Only</div>
+      </div>
+      <div class="card" style="border-top:4px solid var(--navy)">
+        <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:1.25rem">Sign in to your account</div>
+        <div style="display:flex;flex-direction:column;gap:1rem">
+          <div class="form-group">
+            <label class="form-label">EMAIL ADDRESS</label>
+            <input type="email" id="login-email" placeholder="you@unmc.go.ug" value="${S.loginEmail}"
+              oninput="S.loginEmail=this.value" onkeydown="if(event.key==='Enter')doLogin()"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">PASSWORD</label>
+            <input type="password" id="login-pass" placeholder="Enter your password"
+              oninput="S.loginPass=this.value" onkeydown="if(event.key==='Enter')doLogin()"/>
+          </div>
+          ${S.loginErr?`<div style="background:var(--red-bg);border:1px solid var(--red-border);border-radius:6px;padding:10px 14px;font-size:13px;color:var(--red);font-weight:600">${S.loginErr}</div>`:""}
+          ${!S.dbReady&&S.loginErr===""?`
+          <div style="background:var(--amber-bg);border:1px solid var(--amber-border);border-radius:8px;padding:12px 14px;font-size:12px;color:var(--amber)">
+            <strong>First-time setup required.</strong> Go to your <a href="https://supabase.com/dashboard" target="_blank" style="color:var(--navy);text-decoration:underline">Supabase dashboard</a> → SQL Editor and run this script first:
+            <pre style="margin-top:8px;background:white;padding:8px;border-radius:4px;font-size:10px;overflow-x:auto;color:var(--text);border:1px solid var(--border)">${SETUP_SQL}</pre>
+          </div>`:""}
+          <button class="btn btn-primary" onclick="doLogin()" style="width:100%;justify-content:center;font-size:15px;padding:12px" ${S.loginLoading?"disabled":""}>
+            ${S.loginLoading?"Signing in…":"Sign In →"}
+          </button>
+        </div>
+        <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border);font-size:12px;color:var(--muted);text-align:center">
+          Contact your system administrator to create or reset your account.
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+// ─── FULL RENDER WITH SCREEN ROUTING ─────────────────────────────────────────
+const render=()=>{
+  if(S.screen==="login"){
+    document.getElementById("app").innerHTML=renderLogin();
+    setTimeout(()=>{const el=document.getElementById("login-email");if(el)el.focus()},100);
+    return;
+  }
+  document.getElementById("app").innerHTML=`
+  <div class="top-strip">UGANDA NATIONAL MINING COMPANY &nbsp;·&nbsp; COMMERCIAL &amp; INVESTMENT DEPARTMENT &nbsp;·&nbsp; PERFORMANCE DASHBOARD</div>
+  <div class="layout">
+    ${renderSidebar()}
+    <div class="main">
+      ${renderTopBar()}
+      <div class="page" id="page">${renderPage()}</div>
+    </div>
+  </div>`;
+};
+
+// ─── ACTIONS ──────────────────────────────────────────────────────────────────
+window.doLogin=async()=>{
+  const email=document.getElementById("login-email")?.value||S.loginEmail;
+  const pass=document.getElementById("login-pass")?.value||S.loginPass;
+  if(!email||!pass){S.loginErr="Please enter your email and password.";render();return}
+  S.loginLoading=true;S.loginErr="";render();
+  try{
+    if(!sb)throw new Error("Cannot connect to database. Check your internet connection.");
+    const{data,error}=await sb.auth.signInWithPassword({email,password:pass});
+    if(error)throw error;
+    S.user=data.user;
+    const loaded=await dbLoad();
+    if(!loaded){
+      // Table doesn't exist yet — show setup notice but still let them in with seed data
+      S.dbReady=false;
+    }
+    S.screen="dashboard";S.loginLoading=false;render();
+  }catch(e){
+    S.loginLoading=false;
+    S.loginErr=e.message.includes("Invalid login")||e.message.includes("credentials")
+      ?"Incorrect email or password. Please try again."
+      :e.message;
+    render();
+  }
+};
+window.doLogout=async()=>{
+  if(!confirm("Are you sure you want to sign out?"))return;
+  if(sb)await sb.auth.signOut();
+  S.user=null;S.screen="login";S.loginEmail="";S.loginPass="";S.loginErr="";
+  S.kpis=[];render();
+};
+window.navigate=id=>{S.page=id;if(id!=="data-entry"){S.editKpi=null;S.formData=null;}if(id!=="sp-projects"){S.showProjectForm=false;}render()};
+window.adjustTargetWeeks=(id,delta)=>{
+  const proj=S.projects.find(p=>p.id===id);
+  if(!proj)return;
+  const current=proj.targetWeeks||14;
+  proj.targetWeeks=Math.max(1,current+delta);
+  saveProjects();renderPageOnly();
+};
+window.adjustStepDays=(projId,stepIdx,delta)=>{
+  const proj=S.projects.find(p=>p.id===projId);
+  if(!proj||!proj.steps[stepIdx])return;
+  const current=proj.steps[stepIdx].targetDays||STEP_DEFAULT_DAYS[stepIdx]||7;
+  proj.steps[stepIdx].targetDays=Math.max(1,current+delta);
+  saveProjects();renderPageOnly();
+};
+window.selectProject=id=>{S.selectedProject=id;renderPageOnly()};
+window.toggleProjectForm=()=>{S.showProjectForm=!S.showProjectForm;renderPageOnly()};
+window.updatePF=(k,v)=>{S.projectForm[k]=v};
+window.addProject=()=>{
+  const f=S.projectForm;
+  if(!f.name||!f.licensee){alert("Project name and licensee are required.");return}
+  const newProj={
+    id:"proj"+Date.now(),name:f.name,licensee:f.licensee,
+    licence:f.licence||"TBC",commodity:f.commodity||"TBC",
+    location:f.location||"TBC",startDate:f.startDate||today(),
+    leadOfficer:f.leadOfficer||"TBC",targetWeeks:14,
+    steps:ROADMAP_STEPS.map((rs,i)=>({step:rs.step,status:"Not Started",startDate:null,endDate:null,notes:"",outputs:"",targetDays:STEP_DEFAULT_DAYS[i]||7}))
+  };
+  S.projects.push(newProj);
+  S.selectedProject=newProj.id;
+  S.showProjectForm=false;
+  S.projectForm={name:"",licensee:"",licence:"",commodity:"",location:"",startDate:"",leadOfficer:""};
+  saveProjects();renderPageOnly();
+};
+window.deleteProject=id=>{
+  const p=S.projects.find(pr=>pr.id===id);
+  if(!confirm(`Delete project "${p?.name}"? This cannot be undone.`))return;
+  S.projects=S.projects.filter(pr=>pr.id!==id);
+  S.selectedProject=S.projects[0]?.id||null;
+  saveProjects();renderPageOnly();
+};
+window.updateStepField=(projId,stepIdx,field,val)=>{
+  const proj=S.projects.find(p=>p.id===projId);
+  if(!proj)return;
+  proj.steps[stepIdx][field]=field==='targetDays'?Math.max(1,parseInt(val)||1):val;
+  saveProjects();
+  if(field==="status"||field==="targetDays") renderPageOnly();
+};
+window.toggleSidebar=()=>{S.collapsed=!S.collapsed;render()};
+window.setF=(k,v)=>{S[k]=v;renderPageOnly()};
+window.updateForm=(k,v)=>{
+  if(!S.formData){const _n=new Date();S.formData={pillar:"p1",name:"",unit:"count",target:"",actual:"",month:MONTHS[_n.getMonth()],year:_n.getFullYear(),status:"Green",owner:"",comments:""};}
+  S.formData[k]=v;
+};
+window.autoStatus=()=>{
+  const f=S.formData;if(!f||!f.target||!f.actual)return;
+  const v=parseFloat(cVar(f.target,f.actual));
+  S.formData.status=v>=0?"Green":v>=-15?"Amber":"Red";
+  renderPageOnly();
+};
+window.saveEntry=async()=>{
+  const f=S.formData;
+  if(!f||!f.name||!f.owner){alert("Please fill in KPI Name and Owner before saving.");return}
+  const rec={...f,id:S.editKpi?S.editKpi.id:`k${Date.now()}`,updated:today(),target:parseFloat(f.target)||0,actual:parseFloat(f.actual)||0};
+  const idx=S.kpis.findIndex(k=>k.id===rec.id);
+  if(idx>=0)S.kpis[idx]=rec;else S.kpis.push(rec);
+  await dbSave(rec);
+  S.saveMsg=true;S.editKpi=rec;
+  renderPageOnly();
+  setTimeout(()=>{S.saveMsg=false;renderPageOnly()},3000);
+};
+window.cancelEdit=()=>{S.editKpi=null;S.formData=null;renderPageOnly()};
+window.editKpiById=id=>{
+  const k=S.kpis.find(kk=>kk.id===id);if(!k)return;
+  S.editKpi=k;S.formData={...k};S.page="data-entry";render();
+};
+window.loadKpiForEdit=id=>{
+  const k=S.kpis.find(kk=>kk.id===id);if(!k)return;
+  S.editKpi=k;S.formData={...k};renderPageOnly();
+};
+window.deleteKpi=async(id,name)=>{
+  if(!confirm(`Are you sure you want to permanently delete this record?\n\n"${name}"\n\nThis cannot be undone.`))return;
+  S.kpis=S.kpis.filter(k=>k.id!==id);
+  if(S.editKpi?.id===id){S.editKpi=null;S.formData=null;}
+  await dbDelete(id);
+  renderPageOnly();
+};
+window.exportCSV=()=>{
+  const h=["period","pillar","kpi_name","unit","target","actual","variance","status","owner","comments","last_updated"];
+  const rows=S.kpis.map(k=>[
+    `${k.month} ${k.year}`,
+    PILLARS.find(p=>p.id===k.pillar)?.name||k.pillar,
+    `"${k.name.replace(/"/g,'""')}"`,
+    k.unit,k.target,k.actual,
+    cVar(k.target,k.actual),k.status,k.owner,
+    `"${(k.comments||"").replace(/"/g,'""')}"`,k.updated
+  ].join(","));
+  const csv=[h.join(","),...rows].join("\n");
+  const a=document.createElement("a");
+  a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(csv);
+  a.download=`UNMC_KPI_Export_${today()}.csv`;a.click();
+};
+
+
+// ─── WORD EXPORT ENGINE ───────────────────────────────────────────────────────
+// ─── REPORT EXPORT ENGINE ────────────────────────────────────────────────────
+// Single-click: generates one complete Excel workbook covering the full dashboard
+
+window.exportWord = async () => {
+  // Show a simple generating indicator
+  const btn = document.querySelector('[onclick="exportWord()"]');
+  const orig = btn ? btn.textContent : '';
+  if(btn){ btn.textContent = '⏳ Generating...'; btn.disabled = true; }
+
+  try {
+    await generateExcelReport();
+  } catch(e) {
+    console.error('Export error:', e);
+    alert('Export failed: ' + e.message);
+  } finally {
+    if(btn){ btn.textContent = orig; btn.disabled = false; }
+  }
+};
+
+const generateExcelReport = async () => {
+  // ── LOAD SHEETJS ──────────────────────────────────────────────────────────
+  if(!window.XLSX){
+    await new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      s.onload = res; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
+  const XL = window.XLSX;
+
+  const wb = XL.utils.book_new();
+  const now = new Date();
+  const reportDate = now.toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'});
+  const reportPeriod = now.toLocaleDateString('en-GB', {month:'long',year:'numeric'}).toUpperCase();
+
+  // ── HELPER: style cell ────────────────────────────────────────────────────
+  const S = (bold, sz, color, bg, align, wrap, italic) => ({
+    font: { bold: !!bold, sz: sz||11, color: color ? {rgb: color} : undefined, italic: !!italic, name: 'Arial' },
+    fill: bg ? { fgColor: { rgb: bg }, patternType: 'solid' } : undefined,
+    alignment: { horizontal: align||'left', vertical: 'center', wrapText: !!wrap },
+    border: {
+      top:    { style:'thin', color:{rgb:'D1DAEA'} },
+      bottom: { style:'thin', color:{rgb:'D1DAEA'} },
+      left:   { style:'thin', color:{rgb:'D1DAEA'} },
+      right:  { style:'thin', color:{rgb:'D1DAEA'} },
+    }
+  });
+
+  const HDR  = (t) => S(true, 11, 'FFFFFF', '0A2342', 'center', true);
+  const SUBHDR = (t) => S(true, 10, '0A2342', 'D1DAEA', 'left', true);
+  const NORM = () => S(false, 10, '2C3E50', 'FFFFFF', 'left', true);
+  const BOLD = () => S(true,  10, '0A2342', 'FFFFFF', 'left', true);
+  const NUM  = () => S(false, 10, '2C3E50', 'FFFFFF', 'center', false);
+  const NUMBD= () => S(true,  10, '0A2342', 'FFFFFF', 'center', false);
+  const GREEN_ST= () => S(true, 10, '1A7A4A', 'E6F5ED', 'center', false);
+  const AMBER_ST= () => S(true, 10, '8B5E00', 'FFF3DC', 'center', false);
+  const RED_ST  = () => S(true, 10, 'B91C1C', 'FEE8E8', 'center', false);
+  const GOLD_HDR= () => S(true, 12, 'FFFFFF', 'C9A84C', 'left', false);
+  const SCORE_G = () => S(true, 14, '1A7A4A', 'E6F5ED', 'center', false);
+  const SCORE_A = () => S(true, 14, '8B5E00', 'FFF3DC', 'center', false);
+  const SCORE_R = () => S(true, 14, 'B91C1C', 'FEE8E8', 'center', false);
+  const ALT     = () => S(false, 10, '2C3E50', 'F4F7FB', 'left', true);
+  const ALTBD   = () => S(true,  10, '0A2342', 'F4F7FB', 'left', true);
+
+  const scoreStyle = (sc) => sc >= 75 ? SCORE_G() : sc >= 50 ? SCORE_A() : SCORE_R();
+  const statusStyle = (st) => st === 'Green' ? GREEN_ST() : st === 'Amber' ? AMBER_ST() : RED_ST();
+  const varStyle = (v) => {
+    const n = parseFloat(v);
+    return S(true, 10, n >= 0 ? '1A7A4A' : 'B91C1C', 'FFFFFF', 'center', false);
+  };
+
+  const mkCell = (v, style) => ({ v: v === null || v === undefined ? '' : v, s: style });
+  const empty = () => mkCell('', NORM());
+  const fmtVar = (t, a) => { const v = cVar(t, a); return (parseFloat(v)>=0?'+':'')+v+'%'; };
+
+  // ── SHEET 1: EXECUTIVE SUMMARY ────────────────────────────────────────────
+  const kpis = window.S.kpis || [];
+  const overall = cScore(kpis);
+  const greens = kpis.filter(k=>k.status==='Green').length;
+  const ambers = kpis.filter(k=>k.status==='Amber').length;
+  const reds   = kpis.filter(k=>k.status==='Red').length;
+  const alerts = kpis.filter(k=>k.status==='Red');
+
+  const ws1 = {};
+  let r = 1;
+
+  const addRow1 = (cells) => {
+    cells.forEach((c, ci) => {
+      const key = XL.utils.encode_cell({c: ci, r: r-1});
+      ws1[key] = c;
+    });
+    r++;
+  };
+
+  // Title block
+  addRow1([mkCell('UGANDA NATIONAL MINING COMPANY — COMMERCIAL & INVESTMENT DEPARTMENT', S(true,13,'FFFFFF','0A2342','center',false))]);
+  ws1['!merges'] = ws1['!merges']||[];
+  ws1['!merges'].push({s:{r:0,c:0},e:{r:0,c:7}});
+
+  addRow1([mkCell('PERFORMANCE DASHBOARD REPORT — '+reportPeriod, S(true,11,'C9A84C','0A2342','center',false))]);
+  ws1['!merges'].push({s:{r:1,c:0},e:{r:1,c:7}});
+
+  addRow1([mkCell('Generated: '+reportDate, S(false,9,'6B7A90','F4F7FB','center',false))]);
+  ws1['!merges'].push({s:{r:2,c:0},e:{r:2,c:7}});
+  addRow1([empty()]);
+
+  // Score summary
+  addRow1([
+    mkCell('OVERALL SCORE', HDR()),
+    mkCell('STATUS',         HDR()),
+    mkCell('ON TRACK',       HDR()),
+    mkCell('NEEDS ATTENTION',HDR()),
+    mkCell('AT RISK',        HDR()),
+    mkCell('TOTAL KPIs',     HDR()),
+    mkCell('PREPARED BY',    HDR()),
+    mkCell('PERIOD',         HDR()),
+  ]);
+  ws1['!merges'].push({s:{r:4,c:0},e:{r:4,c:0}});
+  addRow1([
+    mkCell(overall, scoreStyle(overall)),
+    mkCell(scoreLabel(overall), scoreStyle(overall)),
+    mkCell(greens, GREEN_ST()),
+    mkCell(ambers, AMBER_ST()),
+    mkCell(reds,   RED_ST()),
+    mkCell(kpis.length, NUMBD()),
+    mkCell(window.S.user?.email||'UNMC Dashboard', NORM()),
+    mkCell(reportPeriod, NORM()),
+  ]);
+  addRow1([empty(),empty(),empty(),empty(),empty(),empty(),empty(),empty()]);
+
+  // Pillar summary table
+  addRow1([mkCell('STRATEGIC PILLAR PERFORMANCE SUMMARY', S(true,11,'FFFFFF','0A2342','left',false))]);
+  ws1['!merges'].push({s:{r:r-2,c:0},e:{r:r-2,c:7}});
+
+  addRow1([
+    mkCell('PILLAR', SUBHDR()),
+    mkCell('SCORE', SUBHDR()),
+    mkCell('STATUS', SUBHDR()),
+    mkCell('ON TRACK', SUBHDR()),
+    mkCell('ATTENTION', SUBHDR()),
+    mkCell('AT RISK', SUBHDR()),
+    mkCell('TOTAL KPIs', SUBHDR()),
+    mkCell('', SUBHDR()),
+  ]);
+
+  PILLARS.forEach((pl, pi) => {
+    const pk = kpis.filter(k=>k.pillar===pl.id);
+    const sc = cScore(pk);
+    const g = pk.filter(k=>k.status==='Green').length;
+    const a = pk.filter(k=>k.status==='Amber').length;
+    const rv = pk.filter(k=>k.status==='Red').length;
+    const bg = pi%2===0 ? 'FFFFFF' : 'F4F7FB';
+    addRow1([
+      mkCell(pl.icon+' '+pl.name, S(true,10,'0A2342',bg,'left',false)),
+      mkCell(sc, scoreStyle(sc)),
+      mkCell(scoreLabel(sc), scoreStyle(sc)),
+      mkCell(g, GREEN_ST()),
+      mkCell(a, AMBER_ST()),
+      mkCell(rv, RED_ST()),
+      mkCell(pk.length, S(false,10,'2C3E50',bg,'center',false)),
+      mkCell('', S(false,10,'2C3E50',bg,'left',false)),
+    ]);
+  });
+  addRow1([empty(),empty(),empty(),empty(),empty(),empty(),empty(),empty()]);
+
+  // Key alerts
+  if(alerts.length){
+    addRow1([mkCell('KEY ALERTS — REQUIRES IMMEDIATE ACTION', S(true,11,'FFFFFF','B91C1C','left',false))]);
+    ws1['!merges'].push({s:{r:r-2,c:0},e:{r:r-2,c:7}});
+    addRow1([
+      mkCell('KPI NAME', S(true,9,'FFFFFF','B91C1C','left',false)),
+      mkCell('PILLAR',   S(true,9,'FFFFFF','B91C1C','left',false)),
+      mkCell('OWNER',    S(true,9,'FFFFFF','B91C1C','left',false)),
+      mkCell('TARGET',   S(true,9,'FFFFFF','B91C1C','center',false)),
+      mkCell('ACTUAL',   S(true,9,'FFFFFF','B91C1C','center',false)),
+      mkCell('VARIANCE', S(true,9,'FFFFFF','B91C1C','center',false)),
+      mkCell('COMMENTS', S(true,9,'FFFFFF','B91C1C','left',true)),
+      mkCell('LAST UPDATED', S(true,9,'FFFFFF','B91C1C','center',false)),
+    ]);
+    alerts.forEach(k => {
+      const plObj = PILLARS.find(p=>p.id===k.pillar);
+      addRow1([
+        mkCell(k.name, S(true,10,'B91C1C','FEE8E8','left',true)),
+        mkCell(plObj?.short||'', RED_ST()),
+        mkCell(k.owner, S(false,10,'2C3E50','FEE8E8','left',false)),
+        mkCell(k.target+' '+k.unit, S(false,10,'2C3E50','FEE8E8','center',false)),
+        mkCell(k.actual+' '+k.unit, S(true,10,'B91C1C','FEE8E8','center',false)),
+        mkCell(fmtVar(k.target,k.actual), S(true,10,'B91C1C','FEE8E8','center',false)),
+        mkCell(k.comments||'', S(false,9,'6B7A90','FEE8E8','left',true)),
+        mkCell(k.updated||'', S(false,9,'6B7A90','FEE8E8','center',false)),
+      ]);
+    });
+  }
+
+  ws1['!cols'] = [{wch:36},{wch:12},{wch:18},{wch:11},{wch:12},{wch:11},{wch:32},{wch:14}];
+  ws1['!ref'] = XL.utils.encode_range({s:{r:0,c:0},e:{r:r-1,c:7}});
+  XL.utils.book_append_sheet(wb, ws1, 'Executive Summary');
+
+  // ── SHEETS 2-6: ONE PER PILLAR ────────────────────────────────────────────
+  PILLARS.forEach((pl, pi) => {
+    const pk = kpis.filter(k=>k.pillar===pl.id);
+    const sc = cScore(pk);
+    const ws = {};
+    let pr = 1;
+
+    const addRow = (cells) => {
+      cells.forEach((c, ci) => { ws[XL.utils.encode_cell({c:ci, r:pr-1})] = c; });
+      pr++;
+    };
+    ws['!merges'] = [];
+
+    // Pillar header
+    addRow([mkCell(pl.icon+' '+pl.name.toUpperCase(), S(true,13,'FFFFFF','0A2342','left',false))]);
+    ws['!merges'].push({s:{r:0,c:0},e:{r:0,c:9}});
+
+    addRow([
+      mkCell('PERFORMANCE SCORE', SUBHDR()),
+      mkCell(sc, scoreStyle(sc)),
+      mkCell(scoreLabel(sc), scoreStyle(sc)),
+      mkCell('ON TRACK: '+pk.filter(k=>k.status==='Green').length, GREEN_ST()),
+      mkCell('ATTENTION: '+pk.filter(k=>k.status==='Amber').length, AMBER_ST()),
+      mkCell('AT RISK: '+pk.filter(k=>k.status==='Red').length, RED_ST()),
+      mkCell('TOTAL KPIs: '+pk.length, NUMBD()),
+      mkCell('PERIOD: '+reportPeriod, NORM()),
+      mkCell('', NORM()),
+      mkCell('', NORM()),
+    ]);
+    addRow(Array(10).fill(empty()));
+
+    // KPI table header
+    const kpiCols = ['KPI NAME','OWNER','UNIT','TARGET','ACTUAL','VARIANCE','STATUS','COMMENTS','LAST UPDATED','REPORTING PERIOD'];
+    addRow(kpiCols.map(h => mkCell(h, SUBHDR())));
+
+    pk.forEach((k, ki) => {
+      const even = ki%2===0;
+      const bg = even ? 'FFFFFF' : 'F4F7FB';
+      const boldFn = even ? BOLD : ALTBD;
+      const normFn = even ? NORM : ALT;
+      const v = fmtVar(k.target, k.actual);
+      addRow([
+        mkCell(k.name,        S(true,10,'0A2342',bg,'left',true)),
+        mkCell(k.owner,       S(false,10,'6B7A90',bg,'left',false)),
+        mkCell(k.unit,        S(false,10,'2C3E50',bg,'center',false)),
+        mkCell(k.target,      S(false,10,'2C3E50',bg,'center',false)),
+        mkCell(k.actual,      S(true,10,'0A2342',bg,'center',false)),
+        mkCell(v,             varStyle(cVar(k.target,k.actual))),
+        mkCell(k.status,      statusStyle(k.status)),
+        mkCell(k.comments||'',S(false,9,'6B7A90',bg,'left',true)),
+        mkCell(k.updated||'', S(false,9,'6B7A90',bg,'center',false)),
+        mkCell(k.month+' '+k.year, S(false,9,'6B7A90',bg,'center',false)),
+      ]);
+    });
+
+    if(!pk.length){
+      addRow([mkCell('No KPI data entered for this pillar yet.', S(false,10,'6B7A90','FFF3DC','left',false))]);
+      ws['!merges'].push({s:{r:pr-2,c:0},e:{r:pr-2,c:9}});
+    }
+
+    ws['!cols'] = [{wch:32},{wch:18},{wch:10},{wch:10},{wch:10},{wch:11},{wch:14},{wch:36},{wch:14},{wch:16}];
+    ws['!ref']  = XL.utils.encode_range({s:{r:0,c:0},e:{r:pr-1,c:9}});
+    XL.utils.book_append_sheet(wb, ws, pl.short.slice(0,31));
+  });
+
+  // ── SHEET 7: ALL KPIs COMBINED ────────────────────────────────────────────
+  const ws6 = {};
+  let ar = 1;
+  ws6['!merges'] = [];
+  const addRowA = (cells) => {
+    cells.forEach((c,ci)=>{ ws6[XL.utils.encode_cell({c:ci,r:ar-1})]=c; });
+    ar++;
+  };
+
+  addRowA([mkCell('ALL KPIs — COMPLETE DASHBOARD DATA', S(true,13,'FFFFFF','0A2342','left',false))]);
+  ws6['!merges'].push({s:{r:0,c:0},e:{r:0,c:10}});
+  addRowA([mkCell('Export Date: '+reportDate+' | Reporting Period: '+reportPeriod, S(false,9,'6B7A90','F4F7FB','left',false))]);
+  ws6['!merges'].push({s:{r:1,c:0},e:{r:1,c:10}});
+  addRowA(Array(11).fill(empty()));
+
+  const allCols = ['PILLAR','KPI NAME','OWNER','UNIT','TARGET','ACTUAL','VARIANCE','STATUS','COMMENTS','LAST UPDATED','PERIOD'];
+  addRowA(allCols.map(h=>mkCell(h, SUBHDR())));
+
+  kpis.forEach((k,ki)=>{
+    const plObj = PILLARS.find(p=>p.id===k.pillar);
+    const even = ki%2===0;
+    const bg = even ? 'FFFFFF' : 'F4F7FB';
+    const v = fmtVar(k.target, k.actual);
+    addRowA([
+      mkCell(plObj?.short||k.pillar, S(true,10,undefined,bg,'left',false)),
+      mkCell(k.name,        S(true,10,'0A2342',bg,'left',true)),
+      mkCell(k.owner,       S(false,10,'6B7A90',bg,'left',false)),
+      mkCell(k.unit,        S(false,10,'2C3E50',bg,'center',false)),
+      mkCell(k.target,      S(false,10,'2C3E50',bg,'center',false)),
+      mkCell(k.actual,      S(true,10,'0A2342',bg,'center',false)),
+      mkCell(v,             varStyle(cVar(k.target,k.actual))),
+      mkCell(k.status,      statusStyle(k.status)),
+      mkCell(k.comments||'',S(false,9,'6B7A90',bg,'left',true)),
+      mkCell(k.updated||'', S(false,9,'6B7A90',bg,'center',false)),
+      mkCell(k.month+' '+k.year, S(false,9,'6B7A90',bg,'center',false)),
+    ]);
+  });
+
+  ws6['!cols'] = [{wch:22},{wch:34},{wch:18},{wch:10},{wch:10},{wch:10},{wch:11},{wch:14},{wch:38},{wch:14},{wch:12}];
+  ws6['!ref']  = XL.utils.encode_range({s:{r:0,c:0},e:{r:ar-1,c:10}});
+  XL.utils.book_append_sheet(wb, ws6, 'All KPIs');
+
+  // ── SHEET 8: STATE PARTICIPATION PROJECTS ─────────────────────────────────
+  const projs = window.S.projects||[];
+  const ws7 = {};
+  ws7['!merges'] = [];
+  let sr = 1;
+  const addRowS = (cells) => {
+    cells.forEach((c,ci)=>{ ws7[XL.utils.encode_cell({c:ci,r:sr-1})]=c; });
+    sr++;
+  };
+
+  addRowS([mkCell('STATE PARTICIPATION — PROJECT PORTFOLIO', S(true,13,'FFFFFF','0A2342','left',false))]);
+  ws7['!merges'].push({s:{r:0,c:0},e:{r:0,c:9}});
+  addRowS([mkCell('15% Free Carried Participating Interest — Section 178(1) Mining & Minerals Act 2022', S(false,9,'C9A84C','0A2342','left',false))]);
+  ws7['!merges'].push({s:{r:1,c:0},e:{r:1,c:9}});
+  addRowS(Array(10).fill(empty()));
+
+  // Portfolio summary
+  const completed_p = projs.filter(p=>p.steps.every(s=>s.status==='Completed'));
+  const inProg_p = projs.filter(p=>p.steps.some(s=>s.status==='In Progress'));
+  const delayed_p = projs.filter(p=>weeksElapsed(p.startDate)>(p.targetWeeks||14)&&!p.steps.every(s=>s.status==='Completed'));
+
+  addRowS([
+    mkCell('TOTAL PROJECTS', SUBHDR()), mkCell(projs.length, NUMBD()),
+    mkCell('MPSA EXECUTED', SUBHDR()),  mkCell(completed_p.length, GREEN_ST()),
+    mkCell('IN PROGRESS', SUBHDR()),    mkCell(inProg_p.length, AMBER_ST()),
+    mkCell('BEYOND TARGET', SUBHDR()),  mkCell(delayed_p.length, delayed_p.length>0?RED_ST():GREEN_ST()),
+    mkCell('', NORM()), mkCell('', NORM()),
+  ]);
+  addRowS(Array(10).fill(empty()));
+
+  // Project summary table
+  const projSumCols = ['PROJECT NAME','LICENSEE','COMMODITY','LOCATION','LEAD OFFICER','START DATE','TARGET WEEKS','TARGET COMPLETION','COMPLETION %','STATUS'];
+  addRowS(projSumCols.map(h=>mkCell(h, SUBHDR())));
+
+  projs.forEach((proj,pi)=>{
+    const pct = projectPct(proj);
+    const weeks = weeksElapsed(proj.startDate);
+    const isDelayed = weeks>(proj.targetWeeks||14)&&pct<100;
+    const bg = pi%2===0?'FFFFFF':'F4F7FB';
+    const stStyle = pct===100 ? GREEN_ST() : isDelayed ? RED_ST() : AMBER_ST();
+    const stLabel = pct===100 ? 'MPSA Signed' : isDelayed ? 'Delayed' : 'In Progress';
+    addRowS([
+      mkCell(proj.name,       S(true,10,'0A2342',bg,'left',true)),
+      mkCell(proj.licensee,   S(false,10,'2C3E50',bg,'left',false)),
+      mkCell(proj.commodity,  S(false,10,'2C3E50',bg,'left',false)),
+      mkCell(proj.location,   S(false,10,'2C3E50',bg,'left',false)),
+      mkCell(proj.leadOfficer,S(false,10,'2C3E50',bg,'center',false)),
+      mkCell(proj.startDate,  S(false,10,'2C3E50',bg,'center',false)),
+      mkCell(proj.targetWeeks||14, NUMBD()),
+      mkCell(targetCompletionDate(proj)||'', S(false,10,'2C3E50',bg,'center',false)),
+      mkCell(pct+'%',         stStyle),
+      mkCell(stLabel,         stStyle),
+    ]);
+  });
+
+  addRowS(Array(10).fill(empty()));
+  addRowS(Array(10).fill(empty()));
+
+  // Detailed roadmap per project
+  projs.forEach((proj, pi) => {
+    addRowS([mkCell(proj.name.toUpperCase()+' — 7-STEP ROADMAP', S(true,11,'FFFFFF','C9A84C','left',false))]);
+    ws7['!merges'].push({s:{r:sr-2,c:0},e:{r:sr-2,c:9}});
+
+    const stepCols = ['STEP','PHASE','RESPONSIBLE','TARGET START','TARGET END','ACTUAL START','COMPLETION DATE','STATUS','TIMING','OUTPUTS / NOTES'];
+    addRowS(stepCols.map(h=>mkCell(h, SUBHDR())));
+
+    proj.steps.forEach((stepData, si) => {
+      const tmpl = ROADMAP_STEPS[si];
+      const {targetStart, targetEnd, targetDurationDays} = stepTargetDates(proj, si);
+      const timing = stepTimingStatus(proj, stepData, si);
+      const bg = si%2===0?'FFFFFF':'F4F7FB';
+      const stS = stepData.status==='Completed' ? GREEN_ST() : stepData.status==='In Progress' ? AMBER_ST() : S(false,10,'6B7A90',bg,'center',false);
+      addRowS([
+        mkCell(tmpl.step,          S(true,11,'FFFFFF','0A2342','center',false)),
+        mkCell(tmpl.phase,         S(true,10,'0A2342',bg,'left',true)),
+        mkCell(tmpl.responsible,   S(false,9,'6B7A90',bg,'left',false)),
+        mkCell(targetStart||'',    S(false,10,'2C3E50',bg,'center',false)),
+        mkCell(targetEnd||'',      S(false,10,'2C3E50',bg,'center',false)),
+        mkCell(stepData.startDate||'', S(false,10,'2C3E50',bg,'center',false)),
+        mkCell(stepData.endDate||'',   S(false,10,'2C3E50',bg,'center',false)),
+        mkCell(stepData.status,    stS),
+        mkCell(timing.label, (()=>{const tc={'var(--green)':'1A7A4A','var(--amber)':'8B5E00','var(--red)':'B91C1C','var(--muted)':'6B7A90'};return S(true,9,tc[timing.color]||'6B7A90',bg,'center',false);})()),
+        mkCell((stepData.outputs||'')+( stepData.notes ? ' | '+stepData.notes : ''), S(false,9,'6B7A90',bg,'left',true)),
+      ]);
+    });
+    addRowS(Array(10).fill(empty()));
+  });
+
+  ws7['!cols'] = [{wch:5},{wch:30},{wch:18},{wch:14},{wch:14},{wch:14},{wch:16},{wch:14},{wch:16},{wch:40}];
+  ws7['!ref']  = XL.utils.encode_range({s:{r:0,c:0},e:{r:sr-1,c:9}});
+  XL.utils.book_append_sheet(wb, ws7, 'State Participation');
+
+  // ── WRITE FILE ────────────────────────────────────────────────────────────
+  const filename = 'UNMC_Dashboard_Report_'+now.toISOString().split('T')[0]+'.xlsx';
+  XL.writeFile(wb, filename);
+};
+
+// ─── BOOT ─────────────────────────────────────────────────────────────────────
+(async()=>{
+  // Check if already logged in from a previous session
+  if(sb){
+    try{
+      const{data}=await sb.auth.getSession();
+      if(data?.session?.user){
+        S.user=data.session.user;
+        await dbLoad();
+        S.screen="dashboard";
+      }
+    }catch(e){}
+  }
+  render();
+})();
+</script>
+</body>
+</html>
